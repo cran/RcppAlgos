@@ -1,5 +1,5 @@
 Package: RcppAlgos
-Version: 2.10.2
+Version: 2.10.4
 Title: High Performance Tools for Combinatorics and Computational
         Mathematics
 Description: Provides optimized functions and flexible iterators implemented in
@@ -21,8 +21,9 @@ Description: Provides optimized functions and flexible iterators implemented in
     'libdivide'. The primeSieve function is based on the segmented sieve of
     Eratosthenes implementation by Kim Walisch. It is also efficient for large
     numbers by using the cache friendly improvements originally developed by
-    Tomás Oliveira. Finally, there is a prime counting function that implements
-    Legendre's formula based on the work of Kim Walisch.
+    Tomás Oliveira. Prime counting supports Legendre, Meissel, and Lehmer
+    methods. The Legendre implementation and shared partial-sieve calculation
+    build on the work of Kim Walisch.
 URL: https://jwood000.github.io/RcppAlgos/,
         https://github.com/jwood000/RcppAlgos, https://gmplib.org/,
         https://github.com/kimwalisch/primesieve,
@@ -34,8 +35,8 @@ BugReports: https://github.com/jwood000/RcppAlgos/issues
 LinkingTo: cpp11
 Imports: gmp, methods
 Suggests: testthat, partitions, microbenchmark, knitr, RcppBigIntAlgos,
-        rmarkdown, prettydoc, covr, xml2
-Config/Needs/website: pkgdown
+        rmarkdown, prettydoc, covr
+Config/Needs/website: pkgdown, xml2
 License: GPL (>= 2)
 SystemRequirements: gmp (>= 4.2.3)
 VignetteBuilder: knitr
@@ -55,10 +56,10 @@ Authors@R: c(
     )
 Encoding: UTF-8
 RoxygenNote: 7.2.3
-Packaged: 2026-10-17 20:49:25 UTC; owacasa
+Packaged: 2026-11-20 17:40:53 UTC; owacasa
 Author: Joseph Wood [aut, cre],
   Joseph J. Allaire [ctb] (Original author of RMatrix.h, copied from
     RcppParallel)
 Maintainer: Joseph Wood <jwood000@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-10-17 23:10:08 UTC
+Date/Publication: 2026-11-23 15:10:17 UTC

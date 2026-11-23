@@ -1,6 +1,78 @@
 \name{NEWS}
 \title{News for Package \pkg{RcppAlgos}}
 
+\section{Changes in RcppAlgos version 2.10.4}{
+
+    Includes the changes listed under unreleased version 2.10.3, with further reductions in package build and check overhead.
+
+    \subsection{Other}{
+        \itemize{
+          \item Reduced test overhead by batching exhaustive multiset comparisons and reducing repeated iterator sampling and oversized test workloads, while retaining parallel-dispatch and iterator-state checks.
+          \item Removed the Catch-based C++ test harness from package builds and removed \code{testthat} from \code{LinkingTo}. R tests continue to use \code{testthat} through \code{Suggests}; direct native regression checks are retained as optional development fixtures excluded from package distributions.
+          \item Moved \code{xml2} from \code{Suggests} to website-only dependencies and removed its explicit installation from coverage CI.
+        }
+    }
+}
+
+\section{Changes in RcppAlgos version 2.10.3 (Release date: Never Released)}{
+
+    \subsection{New Features}{
+        \itemize{
+          \item Added \code{nthPrime(n, nThreads = NULL)} to find the prime at a one-based position. The calculation uses at most two whole-range prime counts, then reuses the optimized sieve for interval counting and bounded final selection. Results are exact throughout the supported range; requested threads apply to counting and sieving.
+          \item Added \code{countOnly = TRUE} to \code{primeSieve()} for counting primes in an inclusive interval without constructing the result vector. The default continues to generate primes, and existing positional calls are unchanged.
+          \item Added \code{primePhi()}, \code{semiPrimeCount()}, and \code{triPrimeCount()} for exploring the partial sieve functions used in prime counting. The optional cutoff in the product counters excludes an initial set of primes; repeated prime factors are included. Each function documents its mathematical definition, supported inputs, and memory requirements.
+          \item Added \code{method = "auto"}, \code{"legendre"}, \code{"meissel"}, and \code{"lehmer"} to \code{primeCount()}. Explicit choices use the named algorithm for all accepted inputs. The new argument follows \code{nThreads}, preserving existing positional calls. The \code{"auto"} policy uses lookup/sieve counting below 100000, Legendre below 1e10, and Meissel for larger inputs, except that inputs of at least 1e12 with at least six usable threads select Lehmer. Usable threads are the requested count capped by the available hardware.
+          \item Added ranking, sampling, and iterator random access for supported multiset partitions, including GMP support for large ranks.
+          \item Added parallel generation of supported multiset partitions. \code{lower} and \code{upper} now index matching partitions in lexicographical order, including equivalent sum/equality calls to \code{comboGeneral()}. Previously, supplying \code{lower} could select ordinary combination candidates instead of matching partitions, so existing bounded calls may return different results.
+        }
+    }
+
+    \subsection{Bug Fixes}{
+        \itemize{
+          \item Fixed a division by zero when preparing repeated zero-only partitions and compositions. The single all-zero result now retains the requested width across generation, counting, sampling, ranking, and iteration.
+          \item Fixed unsafe floating-point-to-integer checks in combinatorial input preparation and constraints. Non-finite numeric scalars now reach the existing input validation, while large numeric vector elements and scaled mean targets are checked without integer casts (\href{https://github.com/jwood000/RcppAlgos/issues/89}{Issue #89}).
+          \item Fixed rounded spacing and guarded integer overflow in partition mapping. Preparation retains the native search and exact integer spacing; cases outside a conservative native arithmetic bound, overflowing mapping calculations, and unsupported mapped targets now produce explicit range errors.
+          \item Fixed generic constrained searches with explicit \code{lower = 1} to use candidate-range semantics consistently. Constrained \code{permuteGeneral()} calls with \code{lower} supplied filter ordinary permutation ranks; \code{upper} alone continues to cap matching results.
+          \item Fixed partial multiset permutations being treated as full permutations when the requested width equals the number of distinct values rather than the total multiplicity.
+          \item Fixed out-of-bounds writes when \code{upper} stops constrained distinct-permutation generation within a partition's permutation block.
+          \item Unsupported composition generation and iteration now raise an error instead of falling back to algorithms that do not preserve composition semantics.
+          \item Fixed handling of empty constrained results, preserving matrix type and the additional column requested by \code{keepResults}. Explicit positive bounds for empty supported partition and composition result sets now raise an error; constrained permutations retain candidate-bound validation.
+          \item Fixed validation of zero-valued \code{bigz} ranks, bounds, and seeds where positive values are required.
+          \item Fixed classification of certain multiset cases where the repeated minimum value cannot occur in any result.
+          \item Fixed an out-of-bounds read in \code{primeSieve()} when the upper bound equals the final precomputed prime, 31627 (\href{https://github.com/jwood000/RcppAlgos/issues/82}{Issue #82}).
+          \item Fixed out-of-bounds bucket scheduling in \code{primeSieve()} near segment boundaries for large intervals (\href{https://github.com/jwood000/RcppAlgos/issues/83}{Issue #83}).
+          \item Fixed insufficient base-prime preparation for extended sieve bounds, which could cause \code{primeSieve()} to hang or access memory out of bounds for intervals such as \code{primeSieve(1.5e9, 1.5e9 + 1e5)} (\href{https://github.com/jwood000/RcppAlgos/issues/84}{Issue #84}).
+          \item Fixed potential R session termination when parallel workers encounter errors or threads cannot be started. Failures are now safely reported as R errors after active workers finish (\href{https://github.com/jwood000/RcppAlgos/issues/87}{Issue #87}).
+        }
+    }
+
+    \subsection{Improvements}{
+        \itemize{
+          \item Corrected the \code{primeCount()} help's inclusive endpoint, Legendre cutoff, and Phi recurrence, and documented the Meissel and Lehmer formulas, threading behavior, exact result types, and memory requirements.
+          \item Documented that supported sum/equality permutation calls without \code{lower} generate matching partitions followed by each partition's permutations. Supplying \code{lower} selects ordinary permutation candidates instead. Supported partitions and compositions use lexicographical matching-result order.
+          \item Clarified that zeros in permutations are actual elements, unlike padding in non-weak compositions.
+        }
+    }
+
+    \subsection{Performance}{
+        \itemize{
+          \item Reduced allocation overhead in multiset partition and composition counting by reusing working storage.
+          \item Known-empty constrained permutation generation and iteration now avoid unnecessary candidate searches, including GMP-sized search spaces.
+          \item Improved \code{primeSieve()} extraction with reusable buffers and avoided marking outside the requested interval in the small, medium, and large sieve implementations.
+          \item Reduced sieve setup allocation and copying overhead, and simplified segment-offset updates by reusing the marking loop's final offset.
+        }
+    }
+
+    \subsection{Other}{
+        \itemize{
+          \item Retired the unused large-product chunking fallback and its constants from native primality testing. Direct C++ calls to \code{IsPrime()} now reject values above \code{INT_MAX}; R-facing primality and factorization functions retain their existing GMP routing for large inputs.
+          \item Added \code{testthat} to \code{LinkingTo}, making it a dependency when building the package from source.
+          \item Installed C++ partition/composition ranking and unranking signatures now include a \code{Reps} argument. Direct C++ callers must update their calls and function-pointer types and rebuild. The R function signatures are unchanged.
+          \item Added a developer-only prime sieve inspector and reproducible benchmark materials under \file{.github/development/}, excluded from package distributions.
+        }
+    }
+}
+
 \section{Changes in RcppAlgos version 2.10.2 (Release date: 2026-10-17)}{
 
     \subsection{New Features}{
@@ -392,7 +464,7 @@
     }
     \subsection{Enhancements}{
         \itemize{
-            \item Now able to interrupt general constraint problems
+            \item Now able to interrupt general constraint problems (See \href{https://jwood000.github.io/RcppAlgos/articles/CombPermConstraints.html#safely-interrupt-execution-with-cpp11check_user_interrupt}{Interrupt Execution})
         }
     }
     \subsection{Bug Fixes}{

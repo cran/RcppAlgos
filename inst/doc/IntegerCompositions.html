@@ -12,7 +12,7 @@
 
 <meta name="author" content="Joseph Wood" />
 
-<meta name="date" content="2026-10-16" />
+<meta name="date" content="2026-11-18" />
 
 <title>Integer Compositions in RcppAlgos</title>
 
@@ -143,7 +143,7 @@ pointer-events: auto;
 <div class="inner">
 <h1 class="title toc-ignore">Integer Compositions in RcppAlgos</h1>
 <h3 class="author">Joseph Wood</h3>
-<h3 class="date">2026-10-16</h3>
+<h3 class="date">2026-11-18</h3>
 </div>
 </header>
 
@@ -204,20 +204,28 @@ compositions with repetition.</p>
 <p>Version <code>2.10.0</code> introduces complete support for
 compositions with repetition and adds full support for compositions with
 distinct parts.</p>
-<p>Planned future enhancements include comprehensive support for
-compositions of multisets.</p>
-<p>The output with <code>compositionGeneral</code> will be in
-lexicographical order. When we set <code>weak = TRUE</code> and zero is
-included, we will obtain <strong><em>weak compositions</em></strong>,
-which allow for zeros to be a part of the sequence (E.g.
-<code>c(0, 0, 5), c(0, 5, 0), c(5, 0, 0)</code> are weak compositions of
-5). As the Wikipedia article points out, we can increase the number of
-zeros indefinitely when <code>weak = TRUE</code>.</p>
-<p>For more general cases, we can make use of
-<code>permuteGeneral</code>, keeping in mind that the output will not be
-in lexicographical order. Another consideration with
-<code>permuteGeneral</code> is that when we include zero, we will always
-obtain weak compositions.</p>
+<p><code>compositionsCount</code> supports multiset compositions,
+including weak compositions and zero-padding. Dedicated generation,
+sampling, ranking, and iteration are not yet available for general
+multiset compositions.</p>
+<p>The output with <code>compositionsGeneral</code> is in
+lexicographical order across all matching compositions. Its
+<code>lower</code> and <code>upper</code> index those matching rows.
+When matches exist, <code>lower = 1</code> gives the same prefix as
+omitting <code>lower</code>. With no matches, omitting both bounds
+returns an empty matrix; explicit positive bounds exceed the zero result
+count and raise an error. When <code>weak = TRUE</code> and zero is
+included, zeros are actual parts of the sequence:
+<code>c(0, 0, 5)</code>, <code>c(0, 5, 0)</code>, and
+<code>c(5, 0, 0)</code> are weak compositions of 5. Increasing the width
+permits additional zeros.</p>
+<p>For more general cases, we can use <code>permuteGeneral</code>. For
+supported sum/equality cases without <code>lower</code>, it uses
+partition-then-permute order, even when an equivalent composition
+algorithm exists. Supplying <code>lower</code> instead filters ordinary
+permutation ranks. The section below explains these contracts. In
+permutations, zero is an actual element that can occupy any position,
+subject to its multiplicity.</p>
 <p>With that in mind, generating compositions with
 <code>RcppAlgos</code> is easy, flexible, and quite efficient.</p>
 <p>We continue to use the <code>ht</code> function defined in the <a href="https://jwood000.github.io/RcppAlgos/articles/GeneralCombinatorics.html">Combination
@@ -241,7 +249,7 @@ parts to repeat and represents the most commonly encountered form.</p>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">options</span>(<span class="at">width =</span> <span class="dv">90</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">&quot;RcppAlgos&quot;</span>)</span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; [1] &#39;2.10.2&#39;</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; [1] &#39;2.10.3&#39;</span></span>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">capture.output</span>(<span class="fu">sessionInfo</span>())[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span>
 <span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; R version 4.6.1 (2026-06-24)</span></span>
@@ -444,94 +452,137 @@ compositions.</li>
 <div id="case-4-integer-compositions-of-n-into-parts-of-varying-multiplicity" class="section level3">
 <h3>Case 4: Integer Compositions of <em>N</em> into Parts of Varying
 Multiplicity</h3>
-<p>Currently, we must use <code>permuteGeneral</code>.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="do">## Generates error</span></span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">compositionsGeneral</span>(<span class="dv">5</span>, <span class="dv">3</span>, <span class="at">freqs =</span> <span class="fu">rep</span>(<span class="dv">2</span>, <span class="dv">5</span>))</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; ! Generation is not supported for this multiset composition. Consider using permuteGeneral() instead.</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="do">## compositions of 5 into 3 parts where each part can</span></span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="do">## be used a maximum of 2 times.</span></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="fu">permuteGeneral</span>(<span class="dv">5</span>, <span class="dv">3</span>, <span class="at">freqs =</span> <span class="fu">rep</span>(<span class="dv">2</span>, <span class="dv">5</span>),</span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>               <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>               <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>,</span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>               <span class="at">limitConstraints =</span> <span class="dv">5</span>)</span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; [1,]    1    1    3</span></span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; [2,]    1    3    1</span></span>
-<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; [3,]    3    1    1</span></span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; [4,]    1    2    2</span></span>
-<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; [5,]    2    1    2</span></span>
-<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; [6,]    2    2    1</span></span></code></pre></div>
+<p>We can count these compositions directly with
+<code>compositionsCount</code>. To generate this positive-valued
+multiset case, use <code>permuteGeneral</code>;
+<code>compositionsGeneral</code> does not yet have a corresponding
+generator.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="do">## Count compositions with the specified multiplicities</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">compositionsCount</span>(<span class="dv">5</span>, <span class="dv">3</span>, <span class="at">freqs =</span> <span class="fu">rep</span>(<span class="dv">2</span>, <span class="dv">5</span>))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; [1] 6</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="do">## Generation is not yet supported for this case</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="fu">compositionsGeneral</span>(<span class="dv">5</span>, <span class="dv">3</span>, <span class="at">freqs =</span> <span class="fu">rep</span>(<span class="dv">2</span>, <span class="dv">5</span>))</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; ! Generation is not supported for this multiset composition. Consider using permuteGeneral() instead.</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="do">## compositions of 5 into 3 parts where each part can</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="do">## be used a maximum of 2 times.</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="fu">permuteGeneral</span>(<span class="dv">5</span>, <span class="dv">3</span>, <span class="at">freqs =</span> <span class="fu">rep</span>(<span class="dv">2</span>, <span class="dv">5</span>),</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>               <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>               <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>               <span class="at">limitConstraints =</span> <span class="dv">5</span>)</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; [1,]    1    1    3</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; [2,]    1    3    1</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; [3,]    3    1    1</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; [4,]    1    2    2</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; [5,]    2    1    2</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; [6,]    2    2    1</span></span></code></pre></div>
 </div>
 </div>
 <div id="generating-compositions-with-permutegeneral" class="section level2">
 <h2>Generating Compositions with <code>permuteGeneral()</code></h2>
-<p>As noted in the introduction, compositions can also be generated
-using <code>permuteGeneral()</code>. As with the other general
-combinatorial generators in <code>RcppAlgos</code>, the procedure first
-finds feasible combinations satisfying the constraint and then produces
-permutations of those combinations. In this setting, the combinations
-correspond to integer partitions of the target
-(<code>limitConstraints</code> in this case).</p>
-<p>This also implies that we always produce <strong>weak
-compositions</strong> when zero is included. Furthermore, since the
-results are not generated in lexicographical order, parameters such as
-<code>lower</code> and <code>upper</code> cannot be applied, as there is
-no well-defined notion of the <em>n<sup>th</sup></em> result.</p>
-<p>For example, the following generates all weak compositions of 3 using
-elements from <code>0:3</code> and NOT in lex-order:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="do">## With repetition</span></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>               <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>               <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>, <span class="at">limitConstraints =</span> <span class="dv">3</span>)</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;       [,1] [,2] [,3]</span></span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;  [1,]    0    0    3</span></span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;  [2,]    0    3    0</span></span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt;  [3,]    3    0    0</span></span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt;  [4,]    0    1    2</span></span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt;  [5,]    0    2    1</span></span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;  [6,]    1    0    2</span></span>
-<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt;  [7,]    1    2    0</span></span>
-<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt;  [8,]    2    0    1</span></span>
-<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt;  [9,]    2    1    0</span></span>
-<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; [10,]    1    1    1</span></span>
-<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a></span>
-<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="do">## Similar behavior as with compositionsGeneral when width &gt; target and</span></span>
-<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="do">## weak = TRUE. That is, we generate more results b/c zero is included</span></span>
-<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="do">## in the output sequences</span></span>
-<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="fu">tail</span>(<span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">10</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>                    <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
-<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>                    <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>, <span class="at">limitConstraints =</span> <span class="dv">3</span>))</span>
-<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt;        [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10]</span></span>
-<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co">#&gt; [215,]    1    1    0    0    0    0    0    1    0     0</span></span>
-<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="co">#&gt; [216,]    1    1    0    0    0    0    1    0    0     0</span></span>
-<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="co">#&gt; [217,]    1    1    0    0    0    1    0    0    0     0</span></span>
-<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="co">#&gt; [218,]    1    1    0    0    1    0    0    0    0     0</span></span>
-<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a><span class="co">#&gt; [219,]    1    1    0    1    0    0    0    0    0     0</span></span>
-<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="co">#&gt; [220,]    1    1    1    0    0    0    0    0    0     0</span></span>
-<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a></span>
-<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a><span class="do">## Distinct Parts</span></span>
-<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a><span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>,</span>
-<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a>               <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
-<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a>               <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>, <span class="at">limitConstraints =</span> <span class="dv">3</span>)</span>
-<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2]</span></span>
-<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a><span class="co">#&gt; [1,]    0    3</span></span>
-<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a><span class="co">#&gt; [2,]    3    0</span></span>
-<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a><span class="co">#&gt; [3,]    1    2</span></span>
-<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a><span class="co">#&gt; [4,]    2    1</span></span>
-<span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a></span>
-<span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a><span class="do">## Distinct Parts and Specific Size</span></span>
-<span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a><span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">3</span>, <span class="at">repetition =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a>               <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
-<span id="cb7-44"><a href="#cb7-44" tabindex="-1"></a>               <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>, <span class="at">limitConstraints =</span> <span class="dv">3</span>)</span>
-<span id="cb7-45"><a href="#cb7-45" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
-<span id="cb7-46"><a href="#cb7-46" tabindex="-1"></a><span class="co">#&gt; [1,]    0    1    2</span></span>
-<span id="cb7-47"><a href="#cb7-47" tabindex="-1"></a><span class="co">#&gt; [2,]    0    2    1</span></span>
-<span id="cb7-48"><a href="#cb7-48" tabindex="-1"></a><span class="co">#&gt; [3,]    1    0    2</span></span>
-<span id="cb7-49"><a href="#cb7-49" tabindex="-1"></a><span class="co">#&gt; [4,]    1    2    0</span></span>
-<span id="cb7-50"><a href="#cb7-50" tabindex="-1"></a><span class="co">#&gt; [5,]    2    0    1</span></span>
-<span id="cb7-51"><a href="#cb7-51" tabindex="-1"></a><span class="co">#&gt; [6,]    2    1    0</span></span></code></pre></div>
+<p>For supported <code>constraintFun = &quot;sum&quot;</code> and
+<code>comparisonFun = &quot;==&quot;</code> calls without <code>lower</code>,
+<code>permuteGeneral</code> uses <strong>partition-then-permute
+order</strong>. It visits matching partitions in lexicographical order
+and emits all distinct permutations of each partition in lexicographical
+order before moving to the next. The combined output need not be
+globally sorted. These cases include integer-valued, evenly spaced
+source vectors and an integer target, with supported repetition,
+distinct, or multiset rules.</p>
+<p>The parameter <code>upper</code> alone caps matching rows in that
+order and may stop partway through a partition’s permutations. If
+<code>lower</code> is supplied, both bounds instead refer to ordinary
+permutation ranks before applying the constraint. The surviving rows are
+in lexicographical order. Omitting <code>upper</code> tests all
+candidates from <code>lower</code> onward.</p>
+<p>Consequently, <code>lower = 1</code> is not redundant. Requesting
+four matches with <code>upper</code> alone differs from testing
+permutation ranks 1 through 4. Neither interpretation makes these bounds
+composition ranks; use <code>compositionsGeneral</code> to index
+lexicographically ordered compositions.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="do">## No lower: permute each matching partition before moving to the next.</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">permuteGeneral</span>(<span class="dv">6</span>, <span class="dv">3</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>, <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>               <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>, <span class="at">limitConstraints =</span> <span class="dv">6</span>, <span class="at">upper =</span> <span class="dv">4</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; [1,]    1    1    4</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; [2,]    1    4    1</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; [3,]    4    1    1</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; [4,]    1    2    3</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="do">## Explicit lower: test ordinary permutation ranks 1 through 4.</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="do">## Only (1, 1, 4) matches; upper is not a request for four matches.</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="fu">permuteGeneral</span>(<span class="dv">6</span>, <span class="dv">3</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>, <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>               <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>, <span class="at">limitConstraints =</span> <span class="dv">6</span>,</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>               <span class="at">lower =</span> <span class="dv">1</span>, <span class="at">upper =</span> <span class="dv">4</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; [1,]    1    1    4</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="do">## Compositions: return the first four matching rows in lexicographic order.</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="fu">compositionsGeneral</span>(<span class="dv">6</span>, <span class="dv">3</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>, <span class="at">target =</span> <span class="dv">6</span>, <span class="at">upper =</span> <span class="dv">4</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; [1,]    1    1    4</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt; [2,]    1    2    3</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt; [3,]    1    3    2</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co">#&gt; [4,]    1    4    1</span></span></code></pre></div>
+<p>Zero is an actual element in <code>permuteGeneral</code>, so it may
+occur anywhere in a result, subject to multiplicities. This differs from
+non-weak composition padding.</p>
+<p>The following calls omit <code>lower</code> and therefore retain
+partition-then-permute order:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="do">## With repetition</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>               <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>               <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>, <span class="at">limitConstraints =</span> <span class="dv">3</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;       [,1] [,2] [,3]</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;  [1,]    0    0    3</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;  [2,]    0    3    0</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;  [3,]    3    0    0</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;  [4,]    0    1    2</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;  [5,]    0    2    1</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;  [6,]    1    0    2</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;  [7,]    1    2    0</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt;  [8,]    2    0    1</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt;  [9,]    2    1    0</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; [10,]    1    1    1</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="do">## Similar behavior as with compositionsGeneral when width &gt; target and</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="do">## weak = TRUE. That is, we generate more results b/c zero is included</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="do">## in the output sequences</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="fu">tail</span>(<span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">10</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>                    <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>                    <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>, <span class="at">limitConstraints =</span> <span class="dv">3</span>))</span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="co">#&gt;        [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10]</span></span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="co">#&gt; [215,]    1    1    0    0    0    0    0    1    0     0</span></span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co">#&gt; [216,]    1    1    0    0    0    0    1    0    0     0</span></span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a><span class="co">#&gt; [217,]    1    1    0    0    0    1    0    0    0     0</span></span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a><span class="co">#&gt; [218,]    1    1    0    0    1    0    0    0    0     0</span></span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a><span class="co">#&gt; [219,]    1    1    0    1    0    0    0    0    0     0</span></span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a><span class="co">#&gt; [220,]    1    1    1    0    0    0    0    0    0     0</span></span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a><span class="do">## Distinct Parts</span></span>
+<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a><span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a>               <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a>               <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>, <span class="at">limitConstraints =</span> <span class="dv">3</span>)</span>
+<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2]</span></span>
+<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a><span class="co">#&gt; [1,]    0    3</span></span>
+<span id="cb8-37"><a href="#cb8-37" tabindex="-1"></a><span class="co">#&gt; [2,]    3    0</span></span>
+<span id="cb8-38"><a href="#cb8-38" tabindex="-1"></a><span class="co">#&gt; [3,]    1    2</span></span>
+<span id="cb8-39"><a href="#cb8-39" tabindex="-1"></a><span class="co">#&gt; [4,]    2    1</span></span>
+<span id="cb8-40"><a href="#cb8-40" tabindex="-1"></a></span>
+<span id="cb8-41"><a href="#cb8-41" tabindex="-1"></a><span class="do">## Distinct Parts and Specific Size</span></span>
+<span id="cb8-42"><a href="#cb8-42" tabindex="-1"></a><span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">3</span>, <span class="at">repetition =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb8-43"><a href="#cb8-43" tabindex="-1"></a>               <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb8-44"><a href="#cb8-44" tabindex="-1"></a>               <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>, <span class="at">limitConstraints =</span> <span class="dv">3</span>)</span>
+<span id="cb8-45"><a href="#cb8-45" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
+<span id="cb8-46"><a href="#cb8-46" tabindex="-1"></a><span class="co">#&gt; [1,]    0    1    2</span></span>
+<span id="cb8-47"><a href="#cb8-47" tabindex="-1"></a><span class="co">#&gt; [2,]    0    2    1</span></span>
+<span id="cb8-48"><a href="#cb8-48" tabindex="-1"></a><span class="co">#&gt; [3,]    1    0    2</span></span>
+<span id="cb8-49"><a href="#cb8-49" tabindex="-1"></a><span class="co">#&gt; [4,]    1    2    0</span></span>
+<span id="cb8-50"><a href="#cb8-50" tabindex="-1"></a><span class="co">#&gt; [5,]    2    0    1</span></span>
+<span id="cb8-51"><a href="#cb8-51" tabindex="-1"></a><span class="co">#&gt; [6,]    2    1    0</span></span></code></pre></div>
 </div>
 <div id="the-role-of-target" class="section level2">
 <h2>The Role of <code>target</code></h2>
@@ -542,142 +593,145 @@ partitioned.</p>
 Partitions</a> vignette, this time generating compositions. Because
 compositions yield substantially more results, we use <code>ht()</code>
 to limit the displayed output.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="do">## Here we partition 30 using only distinct parts up to 10</span></span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">ht</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">10</span>, <span class="dv">5</span>, <span class="at">target =</span> <span class="dv">30</span>))</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; head --&gt;</span></span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5]</span></span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; [1,]    1    2    8    9   10</span></span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; [2,]    1    2    8   10    9</span></span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; [3,]    1    2    9    8   10</span></span>
-<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; [4,]    1    2    9   10    8</span></span>
-<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; [5,]    1    2   10    8    9</span></span>
-<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; --------</span></span>
-<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; tail --&gt;</span></span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;         [,1] [,2] [,3] [,4] [,5]</span></span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; [2156,]   10    9    6    4    1</span></span>
-<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; [2157,]   10    9    7    1    3</span></span>
-<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; [2158,]   10    9    7    3    1</span></span>
-<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; [2159,]   10    9    8    1    2</span></span>
-<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt; [2160,]   10    9    8    2    1</span></span>
-<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a></span>
-<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="do">## Here we partition 15 using only parts up to 4 with zero included</span></span>
-<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="fu">ht</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">5</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>, <span class="at">target =</span> <span class="dv">15</span>))</span>
-<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#&gt; head --&gt;</span></span>
-<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5]</span></span>
-<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="co">#&gt; [1,]    0    3    4    4    4</span></span>
-<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="co">#&gt; [2,]    0    4    3    4    4</span></span>
-<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co">#&gt; [3,]    0    4    4    3    4</span></span>
-<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a><span class="co">#&gt; [4,]    0    4    4    4    3</span></span>
-<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a><span class="co">#&gt; [5,]    1    2    4    4    4</span></span>
-<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a><span class="co">#&gt; --------</span></span>
-<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a><span class="co">#&gt; tail --&gt;</span></span>
-<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a><span class="co">#&gt;        [,1] [,2] [,3] [,4] [,5]</span></span>
-<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a><span class="co">#&gt; [101,]    4    4    3    1    3</span></span>
-<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a><span class="co">#&gt; [102,]    4    4    3    2    2</span></span>
-<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a><span class="co">#&gt; [103,]    4    4    3    3    1</span></span>
-<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a><span class="co">#&gt; [104,]    4    4    4    1    2</span></span>
-<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a><span class="co">#&gt; [105,]    4    4    4    2    1</span></span>
-<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a></span>
-<span id="cb8-37"><a href="#cb8-37" tabindex="-1"></a><span class="do">## Here we partition 22 using only parts up to 8 with zero(s) included</span></span>
-<span id="cb8-38"><a href="#cb8-38" tabindex="-1"></a><span class="fu">ht</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">8</span>, <span class="dv">6</span>, <span class="at">freqs =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">8</span>)), <span class="at">target =</span> <span class="dv">22</span>))</span>
-<span id="cb8-39"><a href="#cb8-39" tabindex="-1"></a><span class="co">#&gt; head --&gt;</span></span>
-<span id="cb8-40"><a href="#cb8-40" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5] [,6]</span></span>
-<span id="cb8-41"><a href="#cb8-41" tabindex="-1"></a><span class="co">#&gt; [1,]    0    0    1    6    7    8</span></span>
-<span id="cb8-42"><a href="#cb8-42" tabindex="-1"></a><span class="co">#&gt; [2,]    0    0    1    6    8    7</span></span>
-<span id="cb8-43"><a href="#cb8-43" tabindex="-1"></a><span class="co">#&gt; [3,]    0    0    1    7    6    8</span></span>
-<span id="cb8-44"><a href="#cb8-44" tabindex="-1"></a><span class="co">#&gt; [4,]    0    0    1    7    8    6</span></span>
-<span id="cb8-45"><a href="#cb8-45" tabindex="-1"></a><span class="co">#&gt; [5,]    0    0    1    8    6    7</span></span>
-<span id="cb8-46"><a href="#cb8-46" tabindex="-1"></a><span class="co">#&gt; --------</span></span>
-<span id="cb8-47"><a href="#cb8-47" tabindex="-1"></a><span class="co">#&gt; tail --&gt;</span></span>
-<span id="cb8-48"><a href="#cb8-48" tabindex="-1"></a><span class="co">#&gt;         [,1] [,2] [,3] [,4] [,5] [,6]</span></span>
-<span id="cb8-49"><a href="#cb8-49" tabindex="-1"></a><span class="co">#&gt; [1556,]    7    5    4    1    3    2</span></span>
-<span id="cb8-50"><a href="#cb8-50" tabindex="-1"></a><span class="co">#&gt; [1557,]    7    5    4    2    1    3</span></span>
-<span id="cb8-51"><a href="#cb8-51" tabindex="-1"></a><span class="co">#&gt; [1558,]    7    5    4    2    3    1</span></span>
-<span id="cb8-52"><a href="#cb8-52" tabindex="-1"></a><span class="co">#&gt; [1559,]    7    5    4    3    1    2</span></span>
-<span id="cb8-53"><a href="#cb8-53" tabindex="-1"></a><span class="co">#&gt; [1560,]    7    5    4    3    2    1</span></span>
-<span id="cb8-54"><a href="#cb8-54" tabindex="-1"></a></span>
-<span id="cb8-55"><a href="#cb8-55" tabindex="-1"></a><span class="do">## Same as above, just making use of the table method</span></span>
-<span id="cb8-56"><a href="#cb8-56" tabindex="-1"></a><span class="fu">ht</span>(<span class="fu">compositionsGeneral</span>(<span class="fu">table</span>(<span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span><span class="dt">L</span>, <span class="dv">4</span>), <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>)), <span class="dv">6</span>, <span class="at">target =</span> <span class="dv">22</span>))</span>
-<span id="cb8-57"><a href="#cb8-57" tabindex="-1"></a><span class="co">#&gt; head --&gt;</span></span>
-<span id="cb8-58"><a href="#cb8-58" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5] [,6]</span></span>
-<span id="cb8-59"><a href="#cb8-59" tabindex="-1"></a><span class="co">#&gt; [1,]    0    0    1    6    7    8</span></span>
-<span id="cb8-60"><a href="#cb8-60" tabindex="-1"></a><span class="co">#&gt; [2,]    0    0    1    6    8    7</span></span>
-<span id="cb8-61"><a href="#cb8-61" tabindex="-1"></a><span class="co">#&gt; [3,]    0    0    1    7    6    8</span></span>
-<span id="cb8-62"><a href="#cb8-62" tabindex="-1"></a><span class="co">#&gt; [4,]    0    0    1    7    8    6</span></span>
-<span id="cb8-63"><a href="#cb8-63" tabindex="-1"></a><span class="co">#&gt; [5,]    0    0    1    8    6    7</span></span>
-<span id="cb8-64"><a href="#cb8-64" tabindex="-1"></a><span class="co">#&gt; --------</span></span>
-<span id="cb8-65"><a href="#cb8-65" tabindex="-1"></a><span class="co">#&gt; tail --&gt;</span></span>
-<span id="cb8-66"><a href="#cb8-66" tabindex="-1"></a><span class="co">#&gt;         [,1] [,2] [,3] [,4] [,5] [,6]</span></span>
-<span id="cb8-67"><a href="#cb8-67" tabindex="-1"></a><span class="co">#&gt; [1556,]    7    5    4    1    3    2</span></span>
-<span id="cb8-68"><a href="#cb8-68" tabindex="-1"></a><span class="co">#&gt; [1557,]    7    5    4    2    1    3</span></span>
-<span id="cb8-69"><a href="#cb8-69" tabindex="-1"></a><span class="co">#&gt; [1558,]    7    5    4    2    3    1</span></span>
-<span id="cb8-70"><a href="#cb8-70" tabindex="-1"></a><span class="co">#&gt; [1559,]    7    5    4    3    1    2</span></span>
-<span id="cb8-71"><a href="#cb8-71" tabindex="-1"></a><span class="co">#&gt; [1560,]    7    5    4    3    2    1</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="do">## Here we partition 30 using only distinct parts up to 10</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">ht</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">10</span>, <span class="dv">5</span>, <span class="at">target =</span> <span class="dv">30</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; head --&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5]</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; [1,]    1    2    8    9   10</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; [2,]    1    2    8   10    9</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; [3,]    1    2    9    8   10</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; [4,]    1    2    9   10    8</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; [5,]    1    2   10    8    9</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; --------</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; tail --&gt;</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt;         [,1] [,2] [,3] [,4] [,5]</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; [2156,]   10    9    6    4    1</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; [2157,]   10    9    7    1    3</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co">#&gt; [2158,]   10    9    7    3    1</span></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="co">#&gt; [2159,]   10    9    8    1    2</span></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="co">#&gt; [2160,]   10    9    8    2    1</span></span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a><span class="do">## Here we partition 15 using only parts up to 4 with zero included</span></span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="fu">ht</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">5</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>, <span class="at">target =</span> <span class="dv">15</span>))</span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a><span class="co">#&gt; head --&gt;</span></span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5]</span></span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a><span class="co">#&gt; [1,]    0    3    4    4    4</span></span>
+<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a><span class="co">#&gt; [2,]    0    4    3    4    4</span></span>
+<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a><span class="co">#&gt; [3,]    0    4    4    3    4</span></span>
+<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a><span class="co">#&gt; [4,]    0    4    4    4    3</span></span>
+<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a><span class="co">#&gt; [5,]    1    2    4    4    4</span></span>
+<span id="cb9-28"><a href="#cb9-28" tabindex="-1"></a><span class="co">#&gt; --------</span></span>
+<span id="cb9-29"><a href="#cb9-29" tabindex="-1"></a><span class="co">#&gt; tail --&gt;</span></span>
+<span id="cb9-30"><a href="#cb9-30" tabindex="-1"></a><span class="co">#&gt;        [,1] [,2] [,3] [,4] [,5]</span></span>
+<span id="cb9-31"><a href="#cb9-31" tabindex="-1"></a><span class="co">#&gt; [101,]    4    4    3    1    3</span></span>
+<span id="cb9-32"><a href="#cb9-32" tabindex="-1"></a><span class="co">#&gt; [102,]    4    4    3    2    2</span></span>
+<span id="cb9-33"><a href="#cb9-33" tabindex="-1"></a><span class="co">#&gt; [103,]    4    4    3    3    1</span></span>
+<span id="cb9-34"><a href="#cb9-34" tabindex="-1"></a><span class="co">#&gt; [104,]    4    4    4    1    2</span></span>
+<span id="cb9-35"><a href="#cb9-35" tabindex="-1"></a><span class="co">#&gt; [105,]    4    4    4    2    1</span></span>
+<span id="cb9-36"><a href="#cb9-36" tabindex="-1"></a></span>
+<span id="cb9-37"><a href="#cb9-37" tabindex="-1"></a><span class="do">## Here we partition 22 using only parts up to 8 with zero(s) included</span></span>
+<span id="cb9-38"><a href="#cb9-38" tabindex="-1"></a><span class="fu">ht</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">8</span>, <span class="dv">6</span>, <span class="at">freqs =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">8</span>)), <span class="at">target =</span> <span class="dv">22</span>))</span>
+<span id="cb9-39"><a href="#cb9-39" tabindex="-1"></a><span class="co">#&gt; head --&gt;</span></span>
+<span id="cb9-40"><a href="#cb9-40" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5] [,6]</span></span>
+<span id="cb9-41"><a href="#cb9-41" tabindex="-1"></a><span class="co">#&gt; [1,]    0    0    1    6    7    8</span></span>
+<span id="cb9-42"><a href="#cb9-42" tabindex="-1"></a><span class="co">#&gt; [2,]    0    0    1    6    8    7</span></span>
+<span id="cb9-43"><a href="#cb9-43" tabindex="-1"></a><span class="co">#&gt; [3,]    0    0    1    7    6    8</span></span>
+<span id="cb9-44"><a href="#cb9-44" tabindex="-1"></a><span class="co">#&gt; [4,]    0    0    1    7    8    6</span></span>
+<span id="cb9-45"><a href="#cb9-45" tabindex="-1"></a><span class="co">#&gt; [5,]    0    0    1    8    6    7</span></span>
+<span id="cb9-46"><a href="#cb9-46" tabindex="-1"></a><span class="co">#&gt; --------</span></span>
+<span id="cb9-47"><a href="#cb9-47" tabindex="-1"></a><span class="co">#&gt; tail --&gt;</span></span>
+<span id="cb9-48"><a href="#cb9-48" tabindex="-1"></a><span class="co">#&gt;         [,1] [,2] [,3] [,4] [,5] [,6]</span></span>
+<span id="cb9-49"><a href="#cb9-49" tabindex="-1"></a><span class="co">#&gt; [1556,]    7    5    4    1    3    2</span></span>
+<span id="cb9-50"><a href="#cb9-50" tabindex="-1"></a><span class="co">#&gt; [1557,]    7    5    4    2    1    3</span></span>
+<span id="cb9-51"><a href="#cb9-51" tabindex="-1"></a><span class="co">#&gt; [1558,]    7    5    4    2    3    1</span></span>
+<span id="cb9-52"><a href="#cb9-52" tabindex="-1"></a><span class="co">#&gt; [1559,]    7    5    4    3    1    2</span></span>
+<span id="cb9-53"><a href="#cb9-53" tabindex="-1"></a><span class="co">#&gt; [1560,]    7    5    4    3    2    1</span></span>
+<span id="cb9-54"><a href="#cb9-54" tabindex="-1"></a></span>
+<span id="cb9-55"><a href="#cb9-55" tabindex="-1"></a><span class="do">## Same as above, just making use of the table method</span></span>
+<span id="cb9-56"><a href="#cb9-56" tabindex="-1"></a><span class="fu">ht</span>(<span class="fu">compositionsGeneral</span>(<span class="fu">table</span>(<span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span><span class="dt">L</span>, <span class="dv">4</span>), <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>)), <span class="dv">6</span>, <span class="at">target =</span> <span class="dv">22</span>))</span>
+<span id="cb9-57"><a href="#cb9-57" tabindex="-1"></a><span class="co">#&gt; head --&gt;</span></span>
+<span id="cb9-58"><a href="#cb9-58" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5] [,6]</span></span>
+<span id="cb9-59"><a href="#cb9-59" tabindex="-1"></a><span class="co">#&gt; [1,]    0    0    1    6    7    8</span></span>
+<span id="cb9-60"><a href="#cb9-60" tabindex="-1"></a><span class="co">#&gt; [2,]    0    0    1    6    8    7</span></span>
+<span id="cb9-61"><a href="#cb9-61" tabindex="-1"></a><span class="co">#&gt; [3,]    0    0    1    7    6    8</span></span>
+<span id="cb9-62"><a href="#cb9-62" tabindex="-1"></a><span class="co">#&gt; [4,]    0    0    1    7    8    6</span></span>
+<span id="cb9-63"><a href="#cb9-63" tabindex="-1"></a><span class="co">#&gt; [5,]    0    0    1    8    6    7</span></span>
+<span id="cb9-64"><a href="#cb9-64" tabindex="-1"></a><span class="co">#&gt; --------</span></span>
+<span id="cb9-65"><a href="#cb9-65" tabindex="-1"></a><span class="co">#&gt; tail --&gt;</span></span>
+<span id="cb9-66"><a href="#cb9-66" tabindex="-1"></a><span class="co">#&gt;         [,1] [,2] [,3] [,4] [,5] [,6]</span></span>
+<span id="cb9-67"><a href="#cb9-67" tabindex="-1"></a><span class="co">#&gt; [1556,]    7    5    4    1    3    2</span></span>
+<span id="cb9-68"><a href="#cb9-68" tabindex="-1"></a><span class="co">#&gt; [1557,]    7    5    4    2    1    3</span></span>
+<span id="cb9-69"><a href="#cb9-69" tabindex="-1"></a><span class="co">#&gt; [1558,]    7    5    4    2    3    1</span></span>
+<span id="cb9-70"><a href="#cb9-70" tabindex="-1"></a><span class="co">#&gt; [1559,]    7    5    4    3    1    2</span></span>
+<span id="cb9-71"><a href="#cb9-71" tabindex="-1"></a><span class="co">#&gt; [1560,]    7    5    4    3    2    1</span></span></code></pre></div>
 </div>
 <div id="efficiency-generating-partitions-and-compositions" class="section level2">
 <h2>Efficiency Generating Partitions and Compositions</h2>
-<p>With <code>compositionGeneral</code> we are able to take advantage of
-parallel computation. With <code>permuteGeneral</code>, the parallel
-options have no effect when generating compositions.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="do">## compositions of 25</span></span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">25</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;   1.197   0.053   1.251</span></span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="fu">compositionsCount</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">25</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; [1] 16777216</span></span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a></span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="do">## Use multiple threads for greater efficiency. Generate</span></span>
-<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="do">## over 16 million compositions instantly</span></span>
-<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">25</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>, <span class="at">nThreads =</span> <span class="dv">4</span>))</span>
-<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt;   1.373   0.060   0.379</span></span>
-<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a></span>
-<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a></span>
-<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="do">## weak compositions of 12 using nThreads = 4</span></span>
-<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="fu">system.time</span>(weakComp12 <span class="ot">&lt;-</span> <span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a>                                              <span class="at">weak =</span> <span class="cn">TRUE</span>, <span class="at">nThreads =</span> <span class="dv">4</span>))</span>
-<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="co">#&gt;   0.009   0.004   0.003</span></span>
-<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a></span>
-<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="do">## And using permuteGeneral</span></span>
-<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a><span class="fu">system.time</span>(weakPerm12 <span class="ot">&lt;-</span> <span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">12</span>, <span class="dv">12</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a>                                         <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
-<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a>                                         <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>,</span>
-<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a>                                         <span class="at">limitConstraints =</span> <span class="dv">12</span>))</span>
-<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-28"><a href="#cb9-28" tabindex="-1"></a><span class="co">#&gt;   0.010   0.002   0.012</span></span>
-<span id="cb9-29"><a href="#cb9-29" tabindex="-1"></a></span>
-<span id="cb9-30"><a href="#cb9-30" tabindex="-1"></a><span class="fu">dim</span>(weakPerm12)</span>
-<span id="cb9-31"><a href="#cb9-31" tabindex="-1"></a><span class="co">#&gt; [1] 1352078      12</span></span>
-<span id="cb9-32"><a href="#cb9-32" tabindex="-1"></a></span>
-<span id="cb9-33"><a href="#cb9-33" tabindex="-1"></a><span class="fu">identical</span>(weakPerm12[<span class="fu">do.call</span>(order, <span class="fu">as.data.frame</span>(weakPerm12)), ],</span>
-<span id="cb9-34"><a href="#cb9-34" tabindex="-1"></a>          weakComp12)</span>
-<span id="cb9-35"><a href="#cb9-35" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
-<span id="cb9-36"><a href="#cb9-36" tabindex="-1"></a></span>
-<span id="cb9-37"><a href="#cb9-37" tabindex="-1"></a><span class="do">## Distinct Parts</span></span>
-<span id="cb9-38"><a href="#cb9-38" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">55</span>, <span class="dv">8</span>))</span>
-<span id="cb9-39"><a href="#cb9-39" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-40"><a href="#cb9-40" tabindex="-1"></a><span class="co">#&gt;   0.630   0.017   0.647</span></span>
-<span id="cb9-41"><a href="#cb9-41" tabindex="-1"></a></span>
-<span id="cb9-42"><a href="#cb9-42" tabindex="-1"></a><span class="fu">compositionsCount</span>(<span class="dv">55</span>, <span class="dv">8</span>)</span>
-<span id="cb9-43"><a href="#cb9-43" tabindex="-1"></a><span class="co">#&gt; [1] 14192640</span></span>
-<span id="cb9-44"><a href="#cb9-44" tabindex="-1"></a></span>
-<span id="cb9-45"><a href="#cb9-45" tabindex="-1"></a><span class="do">## Similar to above... using 4 threads gets us the result instantly</span></span>
-<span id="cb9-46"><a href="#cb9-46" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">55</span>, <span class="dv">8</span>, <span class="at">nThreads =</span> <span class="dv">4</span>))</span>
-<span id="cb9-47"><a href="#cb9-47" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-48"><a href="#cb9-48" tabindex="-1"></a><span class="co">#&gt;   0.660   0.017   0.192</span></span>
-<span id="cb9-49"><a href="#cb9-49" tabindex="-1"></a></span>
-<span id="cb9-50"><a href="#cb9-50" tabindex="-1"></a><span class="do">## General compositions with varying multiplicities</span></span>
-<span id="cb9-51"><a href="#cb9-51" tabindex="-1"></a><span class="fu">system.time</span>(comp25_gen <span class="ot">&lt;-</span> <span class="fu">permuteGeneral</span>(<span class="dv">25</span>, <span class="dv">10</span>, <span class="at">freqs =</span> <span class="fu">rep</span>(<span class="dv">4</span><span class="sc">:</span><span class="dv">8</span>, <span class="dv">5</span>),</span>
-<span id="cb9-52"><a href="#cb9-52" tabindex="-1"></a>                                         <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
-<span id="cb9-53"><a href="#cb9-53" tabindex="-1"></a>                                         <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>,</span>
-<span id="cb9-54"><a href="#cb9-54" tabindex="-1"></a>                                         <span class="at">limitConstraints =</span> <span class="dv">25</span>))</span>
-<span id="cb9-55"><a href="#cb9-55" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-56"><a href="#cb9-56" tabindex="-1"></a><span class="co">#&gt;   0.006   0.000   0.006</span></span>
-<span id="cb9-57"><a href="#cb9-57" tabindex="-1"></a></span>
-<span id="cb9-58"><a href="#cb9-58" tabindex="-1"></a><span class="fu">dim</span>(comp25_gen)</span>
-<span id="cb9-59"><a href="#cb9-59" tabindex="-1"></a><span class="co">#&gt; [1] 946092     10</span></span></code></pre></div>
+<p>Supported <code>compositionsGeneral</code> calls can use parallel
+generation. Partition-then-permute generation through
+<code>permuteGeneral</code> without <code>lower</code> is serial.
+Supplying <code>lower</code> allows parallel candidate filtering when
+the requested range is large enough; this scans ordinary permutations
+and can be expensive when matches are sparse.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="do">## compositions of 25</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">25</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt;   1.172   0.051   1.224</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="fu">compositionsCount</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">25</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; [1] 16777216</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="do">## Use multiple threads for greater efficiency. Generate</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="do">## over 16 million compositions instantly</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">25</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>, <span class="at">nThreads =</span> <span class="dv">4</span>))</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt;   1.372   0.058   0.379</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="do">## weak compositions of 12 using nThreads = 4</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="fu">system.time</span>(weakComp12 <span class="ot">&lt;-</span> <span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a>                                              <span class="at">weak =</span> <span class="cn">TRUE</span>, <span class="at">nThreads =</span> <span class="dv">4</span>))</span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a><span class="co">#&gt;   0.008   0.003   0.004</span></span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a></span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a><span class="do">## And using permuteGeneral</span></span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a><span class="fu">system.time</span>(weakPerm12 <span class="ot">&lt;-</span> <span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">12</span>, <span class="dv">12</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a>                                         <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a>                                         <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>,</span>
+<span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a>                                         <span class="at">limitConstraints =</span> <span class="dv">12</span>))</span>
+<span id="cb10-27"><a href="#cb10-27" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a><span class="co">#&gt;   0.009   0.002   0.011</span></span>
+<span id="cb10-29"><a href="#cb10-29" tabindex="-1"></a></span>
+<span id="cb10-30"><a href="#cb10-30" tabindex="-1"></a><span class="fu">dim</span>(weakPerm12)</span>
+<span id="cb10-31"><a href="#cb10-31" tabindex="-1"></a><span class="co">#&gt; [1] 1352078      12</span></span>
+<span id="cb10-32"><a href="#cb10-32" tabindex="-1"></a></span>
+<span id="cb10-33"><a href="#cb10-33" tabindex="-1"></a><span class="fu">identical</span>(weakPerm12[<span class="fu">do.call</span>(order, <span class="fu">as.data.frame</span>(weakPerm12)), ],</span>
+<span id="cb10-34"><a href="#cb10-34" tabindex="-1"></a>          weakComp12)</span>
+<span id="cb10-35"><a href="#cb10-35" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb10-36"><a href="#cb10-36" tabindex="-1"></a></span>
+<span id="cb10-37"><a href="#cb10-37" tabindex="-1"></a><span class="do">## Distinct Parts</span></span>
+<span id="cb10-38"><a href="#cb10-38" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">55</span>, <span class="dv">8</span>))</span>
+<span id="cb10-39"><a href="#cb10-39" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb10-40"><a href="#cb10-40" tabindex="-1"></a><span class="co">#&gt;   0.627   0.016   0.644</span></span>
+<span id="cb10-41"><a href="#cb10-41" tabindex="-1"></a></span>
+<span id="cb10-42"><a href="#cb10-42" tabindex="-1"></a><span class="fu">compositionsCount</span>(<span class="dv">55</span>, <span class="dv">8</span>)</span>
+<span id="cb10-43"><a href="#cb10-43" tabindex="-1"></a><span class="co">#&gt; [1] 14192640</span></span>
+<span id="cb10-44"><a href="#cb10-44" tabindex="-1"></a></span>
+<span id="cb10-45"><a href="#cb10-45" tabindex="-1"></a><span class="do">## Similar to above... using 4 threads gets us the result instantly</span></span>
+<span id="cb10-46"><a href="#cb10-46" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">55</span>, <span class="dv">8</span>, <span class="at">nThreads =</span> <span class="dv">4</span>))</span>
+<span id="cb10-47"><a href="#cb10-47" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb10-48"><a href="#cb10-48" tabindex="-1"></a><span class="co">#&gt;   0.712   0.016   0.201</span></span>
+<span id="cb10-49"><a href="#cb10-49" tabindex="-1"></a></span>
+<span id="cb10-50"><a href="#cb10-50" tabindex="-1"></a><span class="do">## General compositions with varying multiplicities</span></span>
+<span id="cb10-51"><a href="#cb10-51" tabindex="-1"></a><span class="fu">system.time</span>(comp25_gen <span class="ot">&lt;-</span> <span class="fu">permuteGeneral</span>(<span class="dv">25</span>, <span class="dv">10</span>, <span class="at">freqs =</span> <span class="fu">rep</span>(<span class="dv">4</span><span class="sc">:</span><span class="dv">8</span>, <span class="dv">5</span>),</span>
+<span id="cb10-52"><a href="#cb10-52" tabindex="-1"></a>                                         <span class="at">constraintFun =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb10-53"><a href="#cb10-53" tabindex="-1"></a>                                         <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>,</span>
+<span id="cb10-54"><a href="#cb10-54" tabindex="-1"></a>                                         <span class="at">limitConstraints =</span> <span class="dv">25</span>))</span>
+<span id="cb10-55"><a href="#cb10-55" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb10-56"><a href="#cb10-56" tabindex="-1"></a><span class="co">#&gt;   0.005   0.001   0.006</span></span>
+<span id="cb10-57"><a href="#cb10-57" tabindex="-1"></a></span>
+<span id="cb10-58"><a href="#cb10-58" tabindex="-1"></a><span class="fu">dim</span>(comp25_gen)</span>
+<span id="cb10-59"><a href="#cb10-59" tabindex="-1"></a><span class="co">#&gt; [1] 946092     10</span></span></code></pre></div>
 </div>
 </div>
     </section>

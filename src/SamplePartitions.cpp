@@ -2,7 +2,7 @@
 #include "Partitions/PartitionsUtils.h"
 #include "Partitions/NthPartition.h"
 #include "RMatrix.h"
-#include <thread>
+#include "ThreadBatch.h"
 
 template <typename T>
 void SampleResults(T* sampleMatrix, const std::vector<T> &v,
@@ -15,8 +15,9 @@ void SampleResults(T* sampleMatrix, const std::vector<T> &v,
 
     if (IsGmp) {
         for (std::size_t i = 0; i < sampSize; ++i) {
-            const std::vector<int> z = nthPartFun(tar, m, cap, strtLen,
-                                                  0.0, myBigSamp[i]);
+            const std::vector<int> z = nthPartFun(
+                tar, m, cap, strtLen, 0.0, myBigSamp[i], myReps
+            );
             for (std::size_t j = 0; j < m; ++j) {
                 sampleMatrix[i + sampSize * j] = v[z[j]];
             }
@@ -25,8 +26,9 @@ void SampleResults(T* sampleMatrix, const std::vector<T> &v,
         mpz_class mpzDefault;
 
         for (std::size_t i = 0; i < sampSize; ++i) {
-            const std::vector<int> z = nthPartFun(tar, m, cap, strtLen,
-                                                  mySample[i], mpzDefault);
+            const std::vector<int> z = nthPartFun(
+                tar, m, cap, strtLen, mySample[i], mpzDefault, myReps
+            );
 
             for (std::size_t j = 0; j < m; ++j) {
                 sampleMatrix[i + sampSize * j] = v[z[j]];
@@ -46,8 +48,9 @@ void SampleResults(RcppParallel::RMatrix<T> &sampleMatrix,
 
     if (IsGmp) {
         for (int i = strtIdx; i < endIdx; ++i) {
-            const std::vector<int> z = nthPartFun(tar, m, cap, strtLen,
-                                                  0.0, myBigSamp[i]);
+            const std::vector<int> z = nthPartFun(
+                tar, m, cap, strtLen, 0.0, myBigSamp[i], myReps
+            );
             for (int j = 0; j < m; ++j) {
                 sampleMatrix(i, j) = v[z[j]];
             }
@@ -56,8 +59,9 @@ void SampleResults(RcppParallel::RMatrix<T> &sampleMatrix,
         mpz_class mpzDefault;
 
         for (int i = strtIdx; i < endIdx; ++i) {
-            const std::vector<int> z = nthPartFun(tar, m, cap, strtLen,
-                                                  mySample[i], mpzDefault);
+            const std::vector<int> z = nthPartFun(
+                tar, m, cap, strtLen, mySample[i], mpzDefault, myReps
+            );
             for (int j = 0; j < m; ++j) {
                 sampleMatrix(i, j) = v[z[j]];
             }
@@ -89,30 +93,28 @@ void ThreadSafeSample(T* mat, SEXP res, const std::vector<T> &v,
 
     if (Parallel) {
         RcppParallel::RMatrix<T> parMat(mat, sampSize, m);
-        std::vector<std::thread> threads;
-
         int step = 0;
         int stepSize = sampSize / nThreads;
         int nextStep = stepSize;
+        RcppAlgos::ThreadBatch batch(nThreads);
 
         for (int j = 0; j < (nThreads - 1);
              ++j, step += stepSize, nextStep += stepSize) {
 
-            threads.emplace_back(ParallelGlue<T>,
-                                 std::ref(parMat), std::cref(v),
-                                 std::cref(mySample), std::cref(myBigSamp),
-                                 std::cref(myReps), nthPartFun, m,
-                                 step, nextStep, tar, strtLen, cap, IsGmp);
+            batch.launch([&, step, nextStep] {
+                ParallelGlue<T>(parMat, v, mySample, myBigSamp, myReps,
+                               nthPartFun, m, step, nextStep,
+                               tar, strtLen, cap, IsGmp);
+            });
         }
 
-        threads.emplace_back(ParallelGlue<T>, std::ref(parMat), std::cref(v),
-            std::cref(mySample), std::cref(myBigSamp), std::cref(myReps),
-            nthPartFun, m, step, sampSize, tar, strtLen, cap, IsGmp
-        );
+        batch.launch([&, step] {
+            ParallelGlue<T>(parMat, v, mySample, myBigSamp, myReps,
+                           nthPartFun, m, step, sampSize,
+                           tar, strtLen, cap, IsGmp);
+        });
 
-        for (auto& thr: threads) {
-            thr.join();
-        }
+        batch.finish();
     } else {
         SampleResults(mat, v, mySample, myBigSamp, myReps,
                       nthPartFun, m, sampSize, tar, strtLen, cap, IsGmp);
@@ -187,9 +189,7 @@ SEXP SamplePartitions(
     std::vector<double> mySample;
 
     // PartitionsCount() handles non-finite counts by switching to GMP for
-    // supported partition types. Multiset partition counts do not currently
-    // provide this fallback, but multiset partitions are not supported for
-    // sampling and therefore cannot reach this path.
+    // supported partition types.
     const bool SampleGmp = part.isGmp || IsBeyondBound(part.count, SampleLimit);
 
     if (SampleGmp && !part.isGmp) {

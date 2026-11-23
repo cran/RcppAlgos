@@ -11,7 +11,7 @@ Sample Partitions/Compositions
 \description{
     \itemize{
         \item Generate a specific (lexicographically) or random sample of partitions/compositions of a number.
-        \item Produce results in parallel using the \code{Parallel} or \code{nThreads} arguments.
+        \item Produce results in parallel using the \code{nThreads} argument.
         \item GMP support allows for exploration of cases where the number of partitions/compositions is large.
     }
 }
@@ -50,7 +50,10 @@ compositionsSample(v, m = NULL, ...)
   \item{n}{Number of partitions/compositions to return. The default is \code{NULL}.}
   \item{sampleVec}{A vector of numbers representing the lexicographical partitions/compositions to return. Accepts vectors of class \code{bigz} as well as vectors of characters}
   \item{seed}{Random seed initialization. The default is \code{NULL}. N.B. If the gmp library is needed, this parameter must be set in order to have reproducible results (\emph{E.g} \code{set.seed()} has no effect in these cases).}
-  \item{nThreads}{Specific number of threads to be used. The default is \code{NULL}.}
+  \item{nThreads}{Requested number of threads. The default is
+  \code{NULL} for serial execution. Requests are capped by the available
+  hardware and the useful work in the calculation. Small or simple cases
+  may use fewer threads.}
   \item{namedSample}{Logical flag. If \code{TRUE}, \code{rownames} corresponding to the lexicographical partition, will be added to the returned matrix. The default is \code{FALSE}.}
  }
 \details{
@@ -70,12 +73,9 @@ Joseph Wood
 }
 \note{
     \itemize{
-        \item{\code{partitionsSample} is not available for the following cases:
-            \itemize{
-                \item With standard multisets. If zero is the only element with a non-trivial multiplicity, sampling is allowed (\emph{e.g.} \code{partitionsSample(0:100, freqs = c(100, rep(1, 100)), n = 2)})
-                \item If the source vector is not isomorphic to \code{1:length(v)} (\emph{e.g.} \code{v = c(1, 4, 6, 7, 8)}).
-            }
-        }
+        \item Supported multiset partitions can be sampled using \code{freqs}, including explicit ranks through \code{sampleVec} and GMP-sized result spaces.
+        \item Sampling requires an integer-valued, evenly spaced source vector and an integer target. Irregular source vectors such as \code{v = c(1, 4, 6, 7, 8)} are not supported.
+        \item General multiset compositions can be counted with \code{\link{compositionsCount}}, but are not supported by \code{compositionsSample}.
         \item \code{n} and \code{sampleVec} cannot both be \code{NULL}.
     }
 }
@@ -89,6 +89,10 @@ partitionsCount(100, 10, TRUE, target = 500)
 ## [1] 175591757896
 partitionsSample(100, 10, TRUE, target = 500,
                  sampleVec = c(1, 1000, 175591757896))
+
+## Retrieve specific multiset partitions
+partitionsSample(1:5, 3, freqs = rep(2, 5), target = 9,
+                 sampleVec = c(1, 4))
 }
 \keyword{random}
 \keyword{sample}

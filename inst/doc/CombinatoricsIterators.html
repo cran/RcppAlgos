@@ -12,7 +12,7 @@
 
 <meta name="author" content="Joseph Wood" />
 
-<meta name="date" content="2026-10-16" />
+<meta name="date" content="2026-11-18" />
 
 <title>Combinatorial Iterators in RcppAlgos</title>
 
@@ -143,7 +143,7 @@ pointer-events: auto;
 <div class="inner">
 <h1 class="title toc-ignore">Combinatorial Iterators in RcppAlgos</h1>
 <h3 class="author">Joseph Wood</h3>
-<h3 class="date">2026-10-16</h3>
+<h3 class="date">2026-11-18</h3>
 </div>
 </header>
 
@@ -168,11 +168,11 @@ Pointers</a></li>
 <ul>
 <li><a href="#version-2.4.3-using-rcpp" id="toc-version-2.4.3-using-rcpp">Version <code>2.4.3</code> Using
 <code>Rcpp</code></a></li>
-<li><a href="#version-2.10.2-no-rcpp" id="toc-version-2.10.2-no-rcpp">Version <code>2.10.2</code> (No
+<li><a href="#version-2.10.3-no-rcpp" id="toc-version-2.10.3-no-rcpp">Version <code>2.10.3</code> (No
 <code>Rcpp</code>)</a></li>
 <li><a href="#caching-results-w-2.4.3" id="toc-caching-results-w-2.4.3">Caching Results w/ 2.4.3</a></li>
-<li><a href="#caching-results-w-2.10.2" id="toc-caching-results-w-2.10.2">Caching Results w/
-<code>2.10.2</code></a></li>
+<li><a href="#caching-results-w-2.10.3" id="toc-caching-results-w-2.10.3">Caching Results w/
+<code>2.10.3</code></a></li>
 <li><a href="#access-efficiency-conclusions" id="toc-access-efficiency-conclusions">Access Efficiency
 Conclusions</a></li>
 </ul></li>
@@ -663,7 +663,7 @@ and rebuild.</p>
 <span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; avoid potential integer overflows</span></span>
 <span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; Unit: milliseconds</span></span>
 <span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt;  expr      min       lq     mean   median       uq      max neval</span></span>
-<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt;  v243 16.39922 16.93144 18.51925 17.21211 17.60478 135.0304   100</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt;  v243 16.41127 16.96211 18.34503 17.24909 17.50868 115.3261   100</span></span>
 <span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a></span>
 <span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="fu">identical</span>(<span class="fu">test_nextIter</span>(<span class="dv">15</span>, <span class="dv">8</span>, <span class="at">get_val =</span> <span class="cn">TRUE</span>),</span>
 <span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a>          <span class="fu">comboGeneral</span>(<span class="dv">15</span>, <span class="dv">8</span>))</span>
@@ -674,7 +674,7 @@ and rebuild.</p>
 <span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a></span>
 <span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">test_nextIter</span>(<span class="dv">25</span>, <span class="dv">10</span>))</span>
 <span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="co">#&gt;   8.836   0.018   8.856</span></span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="co">#&gt;   8.661   0.018   8.683</span></span>
 <span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a></span>
 <span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a><span class="fu">Rprof</span>(<span class="st">&quot;Version243.out&quot;</span>, <span class="at">memory.profiling =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a><span class="fu">test_nextIter</span>(<span class="dv">25</span>, <span class="dv">10</span>)</span>
@@ -682,41 +682,41 @@ and rebuild.</p>
 <span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a><span class="fu">lapply</span>(<span class="fu">summaryRprof</span>(<span class="st">&quot;Version243.out&quot;</span>, <span class="at">memory =</span> <span class="st">&quot;both&quot;</span>), head)</span>
 <span id="cb9-28"><a href="#cb9-28" tabindex="-1"></a><span class="co">#&gt; $by.self</span></span>
 <span id="cb9-29"><a href="#cb9-29" tabindex="-1"></a><span class="co">#&gt;                  self.time self.pct total.time total.pct mem.total</span></span>
-<span id="cb9-30"><a href="#cb9-30" tabindex="-1"></a><span class="co">#&gt; &quot;as.environment&quot;      2.40    31.33       2.40     31.33     350.7</span></span>
-<span id="cb9-31"><a href="#cb9-31" tabindex="-1"></a><span class="co">#&gt; &quot;$&quot;                   2.04    26.63       5.86     76.50     896.5</span></span>
-<span id="cb9-32"><a href="#cb9-32" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;       0.80    10.44       7.64     99.74    1142.1</span></span>
-<span id="cb9-33"><a href="#cb9-33" tabindex="-1"></a><span class="co">#&gt; &quot;get&quot;                 0.74     9.66       0.74      9.66      85.9</span></span>
-<span id="cb9-34"><a href="#cb9-34" tabindex="-1"></a><span class="co">#&gt; &quot;exists&quot;              0.62     8.09       0.62      8.09      98.3</span></span>
-<span id="cb9-35"><a href="#cb9-35" tabindex="-1"></a><span class="co">#&gt; &quot;.External&quot;           0.60     7.83       0.60      7.83      53.2</span></span>
+<span id="cb9-30"><a href="#cb9-30" tabindex="-1"></a><span class="co">#&gt; &quot;$&quot;                   2.48    30.92       6.22     77.56    1145.5</span></span>
+<span id="cb9-31"><a href="#cb9-31" tabindex="-1"></a><span class="co">#&gt; &quot;as.environment&quot;      2.46    30.67       2.46     30.67     346.1</span></span>
+<span id="cb9-32"><a href="#cb9-32" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;       0.88    10.97       8.02    100.00    1357.1</span></span>
+<span id="cb9-33"><a href="#cb9-33" tabindex="-1"></a><span class="co">#&gt; &quot;.External&quot;           0.74     9.23       0.74      9.23     107.9</span></span>
+<span id="cb9-34"><a href="#cb9-34" tabindex="-1"></a><span class="co">#&gt; &quot;exists&quot;              0.70     8.73       0.70      8.73     167.0</span></span>
+<span id="cb9-35"><a href="#cb9-35" tabindex="-1"></a><span class="co">#&gt; &quot;get&quot;                 0.56     6.98       0.56      6.98     119.4</span></span>
 <span id="cb9-36"><a href="#cb9-36" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb9-37"><a href="#cb9-37" tabindex="-1"></a><span class="co">#&gt; $by.total</span></span>
 <span id="cb9-38"><a href="#cb9-38" tabindex="-1"></a><span class="co">#&gt;                             total.time total.pct mem.total self.time self.pct</span></span>
-<span id="cb9-39"><a href="#cb9-39" tabindex="-1"></a><span class="co">#&gt; &quot;&lt;Anonymous&gt;&quot;                     7.66       100    1142.3         0        0</span></span>
-<span id="cb9-40"><a href="#cb9-40" tabindex="-1"></a><span class="co">#&gt; &quot;base::do.call&quot;                   7.66       100    1142.3         0        0</span></span>
-<span id="cb9-41"><a href="#cb9-41" tabindex="-1"></a><span class="co">#&gt; &quot;base::saveRDS&quot;                   7.66       100    1142.3         0        0</span></span>
-<span id="cb9-42"><a href="#cb9-42" tabindex="-1"></a><span class="co">#&gt; &quot;base::tryCatch&quot;                  7.66       100    1142.3         0        0</span></span>
-<span id="cb9-43"><a href="#cb9-43" tabindex="-1"></a><span class="co">#&gt; &quot;base::withCallingHandlers&quot;       7.66       100    1142.3         0        0</span></span>
-<span id="cb9-44"><a href="#cb9-44" tabindex="-1"></a><span class="co">#&gt; &quot;block_exec&quot;                      7.66       100    1142.3         0        0</span></span>
+<span id="cb9-39"><a href="#cb9-39" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;                   8.02       100    1357.1      0.88    10.97</span></span>
+<span id="cb9-40"><a href="#cb9-40" tabindex="-1"></a><span class="co">#&gt; &quot;&lt;Anonymous&gt;&quot;                     8.02       100    1357.1      0.00     0.00</span></span>
+<span id="cb9-41"><a href="#cb9-41" tabindex="-1"></a><span class="co">#&gt; &quot;base::do.call&quot;                   8.02       100    1357.1      0.00     0.00</span></span>
+<span id="cb9-42"><a href="#cb9-42" tabindex="-1"></a><span class="co">#&gt; &quot;base::saveRDS&quot;                   8.02       100    1357.1      0.00     0.00</span></span>
+<span id="cb9-43"><a href="#cb9-43" tabindex="-1"></a><span class="co">#&gt; &quot;base::tryCatch&quot;                  8.02       100    1357.1      0.00     0.00</span></span>
+<span id="cb9-44"><a href="#cb9-44" tabindex="-1"></a><span class="co">#&gt; &quot;base::withCallingHandlers&quot;       8.02       100    1357.1      0.00     0.00</span></span>
 <span id="cb9-45"><a href="#cb9-45" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb9-46"><a href="#cb9-46" tabindex="-1"></a><span class="co">#&gt; $sample.interval</span></span>
 <span id="cb9-47"><a href="#cb9-47" tabindex="-1"></a><span class="co">#&gt; [1] 0.02</span></span>
 <span id="cb9-48"><a href="#cb9-48" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb9-49"><a href="#cb9-49" tabindex="-1"></a><span class="co">#&gt; $sampling.time</span></span>
-<span id="cb9-50"><a href="#cb9-50" tabindex="-1"></a><span class="co">#&gt; [1] 7.66</span></span></code></pre></div>
+<span id="cb9-50"><a href="#cb9-50" tabindex="-1"></a><span class="co">#&gt; [1] 8.02</span></span></code></pre></div>
 </div>
-<div id="version-2.10.2-no-rcpp" class="section level3">
-<h3>Version <code>2.10.2</code> (No <code>Rcpp</code>)</h3>
+<div id="version-2.10.3-no-rcpp" class="section level3">
+<h3>Version <code>2.10.3</code> (No <code>Rcpp</code>)</h3>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>curr_version <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">gsub</span>(<span class="st">&quot;</span><span class="sc">\\</span><span class="st">.&quot;</span>, <span class="st">&quot;&quot;</span>, <span class="fu">packageVersion</span>(<span class="st">&quot;RcppAlgos&quot;</span>)))</span>
 <span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>curr_version</span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; [1] 2102</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; [1] 2103</span></span>
 <span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="fu">microbenchmark</span>(<span class="at">curr_v =</span> <span class="fu">test_nextIter</span>(<span class="dv">15</span>, <span class="dv">8</span>, <span class="at">v =</span> curr_version))</span>
 <span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; Unit: milliseconds</span></span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt;    expr     min       lq     mean   median       uq      max neval</span></span>
-<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt;  curr_v 1.86755 1.925216 2.002506 1.966524 2.009841 2.800833   100</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt;    expr      min       lq     mean   median       uq      max neval</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt;  curr_v 1.933642 1.966585 2.016382 1.992846 2.029357 2.575374   100</span></span>
 <span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a></span>
 <span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">test_nextIter</span>(<span class="dv">25</span>, <span class="dv">10</span>, <span class="at">v =</span> curr_version))</span>
 <span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt;   0.968   0.002   0.971</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt;   0.974   0.002   0.975</span></span>
 <span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a></span>
 <span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="fu">identical</span>(<span class="fu">test_nextIter</span>(<span class="dv">15</span>, <span class="dv">8</span>, <span class="at">get_val =</span> <span class="cn">TRUE</span>, <span class="at">v =</span> curr_version),</span>
 <span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a>          <span class="fu">comboGeneral</span>(<span class="dv">15</span>, <span class="dv">8</span>))</span>
@@ -729,35 +729,34 @@ and rebuild.</p>
 <span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a><span class="fu">lapply</span>(<span class="fu">summaryRprof</span>(curr_file_out, <span class="at">memory =</span> <span class="st">&quot;both&quot;</span>), head)</span>
 <span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a><span class="co">#&gt; $by.self</span></span>
 <span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a><span class="co">#&gt;                 self.time self.pct total.time total.pct mem.total</span></span>
-<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a><span class="co">#&gt; &quot;.Call&quot;              0.30    36.59       0.30     36.59     205.1</span></span>
-<span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a><span class="co">#&gt; &quot;&lt;Anonymous&gt;&quot;        0.28    34.15       0.82    100.00     389.4</span></span>
-<span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;      0.22    26.83       0.80     97.56     389.3</span></span>
-<span id="cb10-27"><a href="#cb10-27" tabindex="-1"></a><span class="co">#&gt; &quot;readBin&quot;            0.02     2.44       0.02      2.44       0.1</span></span>
-<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb10-29"><a href="#cb10-29" tabindex="-1"></a><span class="co">#&gt; $by.total</span></span>
-<span id="cb10-30"><a href="#cb10-30" tabindex="-1"></a><span class="co">#&gt;                             total.time total.pct mem.total self.time self.pct</span></span>
-<span id="cb10-31"><a href="#cb10-31" tabindex="-1"></a><span class="co">#&gt; &quot;&lt;Anonymous&gt;&quot;                     0.82       100     389.4      0.28    34.15</span></span>
-<span id="cb10-32"><a href="#cb10-32" tabindex="-1"></a><span class="co">#&gt; &quot;base::do.call&quot;                   0.82       100     389.4      0.00     0.00</span></span>
-<span id="cb10-33"><a href="#cb10-33" tabindex="-1"></a><span class="co">#&gt; &quot;base::saveRDS&quot;                   0.82       100     389.4      0.00     0.00</span></span>
-<span id="cb10-34"><a href="#cb10-34" tabindex="-1"></a><span class="co">#&gt; &quot;base::tryCatch&quot;                  0.82       100     389.4      0.00     0.00</span></span>
-<span id="cb10-35"><a href="#cb10-35" tabindex="-1"></a><span class="co">#&gt; &quot;base::withCallingHandlers&quot;       0.82       100     389.4      0.00     0.00</span></span>
-<span id="cb10-36"><a href="#cb10-36" tabindex="-1"></a><span class="co">#&gt; &quot;block_exec&quot;                      0.82       100     389.4      0.00     0.00</span></span>
-<span id="cb10-37"><a href="#cb10-37" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb10-38"><a href="#cb10-38" tabindex="-1"></a><span class="co">#&gt; $sample.interval</span></span>
-<span id="cb10-39"><a href="#cb10-39" tabindex="-1"></a><span class="co">#&gt; [1] 0.02</span></span>
-<span id="cb10-40"><a href="#cb10-40" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb10-41"><a href="#cb10-41" tabindex="-1"></a><span class="co">#&gt; $sampling.time</span></span>
-<span id="cb10-42"><a href="#cb10-42" tabindex="-1"></a><span class="co">#&gt; [1] 0.82</span></span></code></pre></div>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a><span class="co">#&gt; &quot;&lt;Anonymous&gt;&quot;        0.48    54.55       0.88    100.00     410.9</span></span>
+<span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a><span class="co">#&gt; &quot;.Call&quot;              0.32    36.36       0.32     36.36      91.4</span></span>
+<span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;      0.08     9.09       0.88    100.00     410.9</span></span>
+<span id="cb10-27"><a href="#cb10-27" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a><span class="co">#&gt; $by.total</span></span>
+<span id="cb10-29"><a href="#cb10-29" tabindex="-1"></a><span class="co">#&gt;                             total.time total.pct mem.total self.time self.pct</span></span>
+<span id="cb10-30"><a href="#cb10-30" tabindex="-1"></a><span class="co">#&gt; &quot;&lt;Anonymous&gt;&quot;                     0.88       100     410.9      0.48    54.55</span></span>
+<span id="cb10-31"><a href="#cb10-31" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;                   0.88       100     410.9      0.08     9.09</span></span>
+<span id="cb10-32"><a href="#cb10-32" tabindex="-1"></a><span class="co">#&gt; &quot;base::do.call&quot;                   0.88       100     410.9      0.00     0.00</span></span>
+<span id="cb10-33"><a href="#cb10-33" tabindex="-1"></a><span class="co">#&gt; &quot;base::saveRDS&quot;                   0.88       100     410.9      0.00     0.00</span></span>
+<span id="cb10-34"><a href="#cb10-34" tabindex="-1"></a><span class="co">#&gt; &quot;base::tryCatch&quot;                  0.88       100     410.9      0.00     0.00</span></span>
+<span id="cb10-35"><a href="#cb10-35" tabindex="-1"></a><span class="co">#&gt; &quot;base::withCallingHandlers&quot;       0.88       100     410.9      0.00     0.00</span></span>
+<span id="cb10-36"><a href="#cb10-36" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-37"><a href="#cb10-37" tabindex="-1"></a><span class="co">#&gt; $sample.interval</span></span>
+<span id="cb10-38"><a href="#cb10-38" tabindex="-1"></a><span class="co">#&gt; [1] 0.02</span></span>
+<span id="cb10-39"><a href="#cb10-39" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-40"><a href="#cb10-40" tabindex="-1"></a><span class="co">#&gt; $sampling.time</span></span>
+<span id="cb10-41"><a href="#cb10-41" tabindex="-1"></a><span class="co">#&gt; [1] 0.88</span></span></code></pre></div>
 </div>
 <div id="caching-results-w-2.4.3" class="section level3">
 <h3>Caching Results w/ 2.4.3</h3>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">microbenchmark</span>(<span class="at">v243cache =</span> <span class="fu">test_nextIter</span>(<span class="dv">15</span>, <span class="dv">8</span>, <span class="at">caching =</span> <span class="cn">TRUE</span>))</span>
 <span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt; Unit: milliseconds</span></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt;       expr      min       lq     mean   median       uq      max neval</span></span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;  v243cache 2.135977 2.222364 2.357865 2.248665 2.326811 4.913112   100</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt;       expr      min       lq    mean   median       uq      max neval</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;  v243cache 2.146555 2.193357 2.31914 2.227346 2.296246 4.612295   100</span></span>
 <span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">test_nextIter</span>(<span class="dv">25</span>, <span class="dv">10</span>, <span class="at">caching =</span> <span class="cn">TRUE</span>))</span>
 <span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt;   1.138   0.004   1.142</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt;   1.127   0.003   1.129</span></span>
 <span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a></span>
 <span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="fu">identical</span>(<span class="fu">test_nextIter</span>(<span class="dv">15</span>, <span class="dv">8</span>, <span class="at">get_val =</span> <span class="cn">TRUE</span>, <span class="at">caching =</span> <span class="cn">TRUE</span>),</span>
 <span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>          <span class="fu">comboGeneral</span>(<span class="dv">15</span>, <span class="dv">8</span>))</span>
@@ -769,35 +768,35 @@ and rebuild.</p>
 <span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="fu">lapply</span>(<span class="fu">summaryRprof</span>(<span class="st">&quot;Version243cache.out&quot;</span>, <span class="at">memory =</span> <span class="st">&quot;both&quot;</span>), head)</span>
 <span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="co">#&gt; $by.self</span></span>
 <span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a><span class="co">#&gt;                 self.time self.pct total.time total.pct mem.total</span></span>
-<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="co">#&gt; &quot;.External&quot;          0.48    51.06       0.48     51.06     119.1</span></span>
-<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a><span class="co">#&gt; &quot;f&quot;                  0.32    34.04       0.80     85.11     191.9</span></span>
-<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;      0.14    14.89       0.94    100.00     258.8</span></span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="co">#&gt; &quot;.External&quot;          0.64       64       0.64        64     145.7</span></span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a><span class="co">#&gt; &quot;f&quot;                  0.30       30       0.94        94     198.6</span></span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;      0.06        6       1.00       100     204.4</span></span>
 <span id="cb11-22"><a href="#cb11-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb11-23"><a href="#cb11-23" tabindex="-1"></a><span class="co">#&gt; $by.total</span></span>
 <span id="cb11-24"><a href="#cb11-24" tabindex="-1"></a><span class="co">#&gt;                             total.time total.pct mem.total self.time self.pct</span></span>
-<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;                   0.94       100     258.8      0.14    14.89</span></span>
-<span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a><span class="co">#&gt; &quot;&lt;Anonymous&gt;&quot;                     0.94       100     258.8      0.00     0.00</span></span>
-<span id="cb11-27"><a href="#cb11-27" tabindex="-1"></a><span class="co">#&gt; &quot;base::do.call&quot;                   0.94       100     258.8      0.00     0.00</span></span>
-<span id="cb11-28"><a href="#cb11-28" tabindex="-1"></a><span class="co">#&gt; &quot;base::saveRDS&quot;                   0.94       100     258.8      0.00     0.00</span></span>
-<span id="cb11-29"><a href="#cb11-29" tabindex="-1"></a><span class="co">#&gt; &quot;base::tryCatch&quot;                  0.94       100     258.8      0.00     0.00</span></span>
-<span id="cb11-30"><a href="#cb11-30" tabindex="-1"></a><span class="co">#&gt; &quot;base::withCallingHandlers&quot;       0.94       100     258.8      0.00     0.00</span></span>
+<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;                      1       100     204.4      0.06        6</span></span>
+<span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a><span class="co">#&gt; &quot;&lt;Anonymous&gt;&quot;                        1       100     204.4      0.00        0</span></span>
+<span id="cb11-27"><a href="#cb11-27" tabindex="-1"></a><span class="co">#&gt; &quot;base::do.call&quot;                      1       100     204.4      0.00        0</span></span>
+<span id="cb11-28"><a href="#cb11-28" tabindex="-1"></a><span class="co">#&gt; &quot;base::saveRDS&quot;                      1       100     204.4      0.00        0</span></span>
+<span id="cb11-29"><a href="#cb11-29" tabindex="-1"></a><span class="co">#&gt; &quot;base::tryCatch&quot;                     1       100     204.4      0.00        0</span></span>
+<span id="cb11-30"><a href="#cb11-30" tabindex="-1"></a><span class="co">#&gt; &quot;base::withCallingHandlers&quot;          1       100     204.4      0.00        0</span></span>
 <span id="cb11-31"><a href="#cb11-31" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb11-32"><a href="#cb11-32" tabindex="-1"></a><span class="co">#&gt; $sample.interval</span></span>
 <span id="cb11-33"><a href="#cb11-33" tabindex="-1"></a><span class="co">#&gt; [1] 0.02</span></span>
 <span id="cb11-34"><a href="#cb11-34" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb11-35"><a href="#cb11-35" tabindex="-1"></a><span class="co">#&gt; $sampling.time</span></span>
-<span id="cb11-36"><a href="#cb11-36" tabindex="-1"></a><span class="co">#&gt; [1] 0.94</span></span></code></pre></div>
+<span id="cb11-36"><a href="#cb11-36" tabindex="-1"></a><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 </div>
-<div id="caching-results-w-2.10.2" class="section level3">
-<h3>Caching Results w/ <code>2.10.2</code></h3>
+<div id="caching-results-w-2.10.3" class="section level3">
+<h3>Caching Results w/ <code>2.10.3</code></h3>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">microbenchmark</span>(<span class="at">curr_v =</span> <span class="fu">test_nextIter</span>(<span class="dv">15</span>, <span class="dv">8</span>, <span class="at">v =</span> curr_version,</span>
 <span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>                                      <span class="at">caching =</span> <span class="cn">TRUE</span>))</span>
 <span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; Unit: milliseconds</span></span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt;    expr      min       lq     mean   median      uq      max neval</span></span>
-<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;  curr_v 1.772348 1.846312 1.932665 1.875647 1.90771 4.921804   100</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt;    expr      min       lq     mean   median       uq      max neval</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;  curr_v 1.837538 1.875033 1.948598 1.897337 1.926631 4.697698   100</span></span>
 <span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">test_nextIter</span>(<span class="dv">25</span>, <span class="dv">10</span>, <span class="at">v =</span> curr_version, <span class="at">caching =</span> <span class="cn">TRUE</span>))</span>
 <span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt;   0.917   0.003   0.920</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt;   0.907   0.002   0.910</span></span>
 <span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a></span>
 <span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="fu">identical</span>(<span class="fu">test_nextIter</span>(<span class="dv">15</span>, <span class="dv">8</span>, <span class="at">get_val =</span> <span class="cn">TRUE</span>,</span>
 <span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>                        <span class="at">v =</span> curr_version, <span class="at">caching =</span> <span class="cn">TRUE</span>),</span>
@@ -811,24 +810,24 @@ and rebuild.</p>
 <span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a><span class="fu">lapply</span>(<span class="fu">summaryRprof</span>(curr_file_cache_out, <span class="at">memory =</span> <span class="st">&quot;both&quot;</span>), head)</span>
 <span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a><span class="co">#&gt; $by.self</span></span>
 <span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a><span class="co">#&gt;                 self.time self.pct total.time total.pct mem.total</span></span>
-<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a><span class="co">#&gt; &quot;g&quot;                  0.36    46.15       0.72     92.31     298.3</span></span>
-<span id="cb12-23"><a href="#cb12-23" tabindex="-1"></a><span class="co">#&gt; &quot;.Call&quot;              0.36    46.15       0.36     46.15     173.1</span></span>
-<span id="cb12-24"><a href="#cb12-24" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;      0.06     7.69       0.78    100.00     346.5</span></span>
+<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a><span class="co">#&gt; &quot;g&quot;                  0.44    50.00       0.80     90.91     369.4</span></span>
+<span id="cb12-23"><a href="#cb12-23" tabindex="-1"></a><span class="co">#&gt; &quot;.Call&quot;              0.36    40.91       0.36     40.91     219.9</span></span>
+<span id="cb12-24"><a href="#cb12-24" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;      0.08     9.09       0.88    100.00     394.2</span></span>
 <span id="cb12-25"><a href="#cb12-25" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb12-26"><a href="#cb12-26" tabindex="-1"></a><span class="co">#&gt; $by.total</span></span>
 <span id="cb12-27"><a href="#cb12-27" tabindex="-1"></a><span class="co">#&gt;                             total.time total.pct mem.total self.time self.pct</span></span>
-<span id="cb12-28"><a href="#cb12-28" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;                   0.78       100     346.5      0.06     7.69</span></span>
-<span id="cb12-29"><a href="#cb12-29" tabindex="-1"></a><span class="co">#&gt; &quot;&lt;Anonymous&gt;&quot;                     0.78       100     346.5      0.00     0.00</span></span>
-<span id="cb12-30"><a href="#cb12-30" tabindex="-1"></a><span class="co">#&gt; &quot;base::do.call&quot;                   0.78       100     346.5      0.00     0.00</span></span>
-<span id="cb12-31"><a href="#cb12-31" tabindex="-1"></a><span class="co">#&gt; &quot;base::saveRDS&quot;                   0.78       100     346.5      0.00     0.00</span></span>
-<span id="cb12-32"><a href="#cb12-32" tabindex="-1"></a><span class="co">#&gt; &quot;base::tryCatch&quot;                  0.78       100     346.5      0.00     0.00</span></span>
-<span id="cb12-33"><a href="#cb12-33" tabindex="-1"></a><span class="co">#&gt; &quot;base::withCallingHandlers&quot;       0.78       100     346.5      0.00     0.00</span></span>
+<span id="cb12-28"><a href="#cb12-28" tabindex="-1"></a><span class="co">#&gt; &quot;test_nextIter&quot;                   0.88       100     394.2      0.08     9.09</span></span>
+<span id="cb12-29"><a href="#cb12-29" tabindex="-1"></a><span class="co">#&gt; &quot;&lt;Anonymous&gt;&quot;                     0.88       100     394.2      0.00     0.00</span></span>
+<span id="cb12-30"><a href="#cb12-30" tabindex="-1"></a><span class="co">#&gt; &quot;base::do.call&quot;                   0.88       100     394.2      0.00     0.00</span></span>
+<span id="cb12-31"><a href="#cb12-31" tabindex="-1"></a><span class="co">#&gt; &quot;base::saveRDS&quot;                   0.88       100     394.2      0.00     0.00</span></span>
+<span id="cb12-32"><a href="#cb12-32" tabindex="-1"></a><span class="co">#&gt; &quot;base::tryCatch&quot;                  0.88       100     394.2      0.00     0.00</span></span>
+<span id="cb12-33"><a href="#cb12-33" tabindex="-1"></a><span class="co">#&gt; &quot;base::withCallingHandlers&quot;       0.88       100     394.2      0.00     0.00</span></span>
 <span id="cb12-34"><a href="#cb12-34" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb12-35"><a href="#cb12-35" tabindex="-1"></a><span class="co">#&gt; $sample.interval</span></span>
 <span id="cb12-36"><a href="#cb12-36" tabindex="-1"></a><span class="co">#&gt; [1] 0.02</span></span>
 <span id="cb12-37"><a href="#cb12-37" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb12-38"><a href="#cb12-38" tabindex="-1"></a><span class="co">#&gt; $sampling.time</span></span>
-<span id="cb12-39"><a href="#cb12-39" tabindex="-1"></a><span class="co">#&gt; [1] 0.78</span></span></code></pre></div>
+<span id="cb12-39"><a href="#cb12-39" tabindex="-1"></a><span class="co">#&gt; [1] 0.88</span></span></code></pre></div>
 </div>
 <div id="access-efficiency-conclusions" class="section level3">
 <h3>Access Efficiency Conclusions</h3>
@@ -849,53 +848,53 @@ statistics from Rprof</a>, we compare the profiling output from version
 <span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>v243</span>
 <span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; index: &quot;base::tryCatch&quot;</span></span>
 <span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt;      vsize.small  max.vsize.small      vsize.large  max.vsize.large            nodes </span></span>
-<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt;           168680          6753568            20151          7649136          3190938 </span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt;           185244          5547968            18262          7322920          3522528</span></span>
 <span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt;        max.nodes     duplications tot.duplications          samples </span></span>
-<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt;         82229168            25604          9806433              383</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt;         58219728            24443          9801712              401</span></span>
 <span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a></span>
 <span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="do">## Current version</span></span>
 <span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>vCurr <span class="ot">&lt;-</span> <span class="fu">summaryRprof</span>(curr_file_out, <span class="at">memory =</span> <span class="st">&quot;stats&quot;</span>, <span class="at">index =</span> <span class="dv">1</span>)</span>
 <span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a>vCurr</span>
 <span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt; index: &quot;base::tryCatch&quot;</span></span>
 <span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="co">#&gt;      vsize.small  max.vsize.small      vsize.large  max.vsize.large            nodes </span></span>
-<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt;          1991383          6123648           182053          7395400          9332493 </span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt;          1963121          6211448           168136          7397976          9166602</span></span>
 <span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="co">#&gt;        max.nodes     duplications tot.duplications          samples </span></span>
-<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a><span class="co">#&gt;         50357776                3              109               41</span></span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a><span class="co">#&gt;         52605336                2               84               44</span></span>
 <span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a></span>
 <span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a><span class="do">## Version 2.4.3 with caching</span></span>
 <span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a>v243Cache <span class="ot">&lt;-</span> <span class="fu">summaryRprof</span>(<span class="st">&quot;Version243cache.out&quot;</span>, <span class="at">memory =</span> <span class="st">&quot;stats&quot;</span>, <span class="at">index =</span> <span class="dv">1</span>)</span>
 <span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a>v243Cache</span>
 <span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a><span class="co">#&gt; index: &quot;base::tryCatch&quot;</span></span>
 <span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a><span class="co">#&gt;      vsize.small  max.vsize.small      vsize.large  max.vsize.large            nodes </span></span>
-<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a><span class="co">#&gt;          1588196         10165552           157393          7397488          5760813 </span></span>
+<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a><span class="co">#&gt;          1333772         15766272           148000          7399992          4904844</span></span>
 <span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a><span class="co">#&gt;        max.nodes     duplications tot.duplications          samples </span></span>
-<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a><span class="co">#&gt;         63887768            69337          3258842               47</span></span>
+<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a><span class="co">#&gt;         81866400            64512          3225620               50</span></span>
 <span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a></span>
 <span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a><span class="do">## Current version with caching</span></span>
 <span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a>vCurrCache <span class="ot">&lt;-</span> <span class="fu">summaryRprof</span>(curr_file_cache_out, <span class="at">memory =</span> <span class="st">&quot;stats&quot;</span>, <span class="at">index =</span> <span class="dv">1</span>)</span>
 <span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a>vCurrCache</span>
 <span id="cb13-33"><a href="#cb13-33" tabindex="-1"></a><span class="co">#&gt; index: &quot;base::tryCatch&quot;</span></span>
 <span id="cb13-34"><a href="#cb13-34" tabindex="-1"></a><span class="co">#&gt;      vsize.small  max.vsize.small      vsize.large  max.vsize.large            nodes </span></span>
-<span id="cb13-35"><a href="#cb13-35" tabindex="-1"></a><span class="co">#&gt;          1888455          6264192           189715          7398904          8913925 </span></span>
+<span id="cb13-35"><a href="#cb13-35" tabindex="-1"></a><span class="co">#&gt;          2023358         12121832           191565          8428872          9494698</span></span>
 <span id="cb13-36"><a href="#cb13-36" tabindex="-1"></a><span class="co">#&gt;        max.nodes     duplications tot.duplications          samples </span></span>
-<span id="cb13-37"><a href="#cb13-37" tabindex="-1"></a><span class="co">#&gt;         51927680                2               84               39</span></span></code></pre></div>
+<span id="cb13-37"><a href="#cb13-37" tabindex="-1"></a><span class="co">#&gt;         81303656                2               84               44</span></span></code></pre></div>
 <p>The duplication statistics reveal a clear pattern across the four
 cases. In version <code>2.4.3</code> without caching, the profiler
-records <code>9806433</code> total duplications. By comparison, the
-current version records only <code>109</code> duplications.</p>
+records <code>9801712</code> total duplications. By comparison, the
+current version records only <code>84</code> duplications.</p>
 <p>To better isolate the source of this difference, we repeat the
 experiment while caching the accessor. Instead of repeatedly resolving
 <code>a$nextIter()</code> inside the loop, we bind the method once
 (e.g. <code>f &lt;- a$nextIter</code>) and call <code>f()</code>
 repeatedly.</p>
 <p>With caching enabled, the duplication count for version
-<code>2.4.3</code> drops to <code>3258842</code>. This substantial
+<code>2.4.3</code> drops to <code>3225620</code>. This substantial
 reduction indicates that a large portion of the work in earlier versions
 was associated with repeatedly resolving the accessor rather than
 executing the underlying combinatorial routine itself.</p>
 <p>In contrast, caching has little effect on the current implementation:
 the duplication counts remain essentially unchanged (<code>84</code>
-versus <code>109</code>). This suggests that the accessor overhead has
+versus <code>84</code>). This suggests that the accessor overhead has
 largely been eliminated in <code>2.5.0+</code>, where iterator methods
 are exposed through <code>S4</code> slots backed by external
 pointers.</p>
@@ -909,9 +908,8 @@ in the original benchmark.</p>
 <h2>Iterating over Partitions and Compositions of a Number</h2>
 <p>For most partition cases, we have all of the capabilities of the
 standard <code>comboIter</code> and <code>permuteIter</code> except for
-bidirectionality (i.e. the <code>prevIter</code> methods). For cases
-involving standard multisets we also don’t have random access
-methods.</p>
+bidirectionality (i.e. the <code>prevIter</code> methods). Supported
+multiset partition cases also provide random access methods.</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="do">## Similar illustration of comboIter(5, 3) at the top</span></span>
 <span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>p <span class="ot">=</span> <span class="fu">partitionsIter</span>(<span class="dv">16</span>, <span class="dv">4</span>)</span>
 <span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>p<span class="sc">@</span><span class="fu">nextIter</span>()</span>
@@ -969,9 +967,18 @@ methods.</p>
 <span id="cb14-55"><a href="#cb14-55" tabindex="-1"></a><span class="do">## No previous iterators</span></span>
 <span id="cb14-56"><a href="#cb14-56" tabindex="-1"></a>p<span class="sc">@</span><span class="fu">prevIter</span>()</span>
 <span id="cb14-57"><a href="#cb14-57" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
-<span id="cb14-58"><a href="#cb14-58" tabindex="-1"></a><span class="co">#&gt; ! no slot of name &quot;prevIter&quot; for this object of class &quot;Partitions&quot;</span></span></code></pre></div>
-<p>For compositions, we have the same functionality as with
-<code>partitionsIter</code>.</p>
+<span id="cb14-58"><a href="#cb14-58" tabindex="-1"></a><span class="co">#&gt; ! no slot of name &quot;prevIter&quot; for this object of class &quot;Partitions&quot;</span></span>
+<span id="cb14-59"><a href="#cb14-59" tabindex="-1"></a></span>
+<span id="cb14-60"><a href="#cb14-60" tabindex="-1"></a><span class="do">## Random access also works for multiset partitions</span></span>
+<span id="cb14-61"><a href="#cb14-61" tabindex="-1"></a>p_multi <span class="ot">&lt;-</span> <span class="fu">partitionsIter</span>(<span class="dv">10</span>, <span class="dv">5</span>, <span class="at">freqs =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">2</span>), <span class="at">target =</span> <span class="dv">25</span>)</span>
+<span id="cb14-62"><a href="#cb14-62" tabindex="-1"></a>p_multi[[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">10</span>)]]</span>
+<span id="cb14-63"><a href="#cb14-63" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5]</span></span>
+<span id="cb14-64"><a href="#cb14-64" tabindex="-1"></a><span class="co">#&gt; [1,]    1    2    2   10   10</span></span>
+<span id="cb14-65"><a href="#cb14-65" tabindex="-1"></a><span class="co">#&gt; [2,]    1    2    5    7   10</span></span>
+<span id="cb14-66"><a href="#cb14-66" tabindex="-1"></a><span class="co">#&gt; [3,]    1    3    3    8   10</span></span></code></pre></div>
+<p>Supported composition cases provide the same iterator methods.
+General multiset compositions can be counted, but do not yet support
+iteration or random access.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="do">## Similar illustration of comboIter(5, 3) at the top</span></span>
 <span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>p <span class="ot">=</span> <span class="fu">compositionsIter</span>(<span class="dv">6</span>, <span class="dv">3</span>, <span class="cn">TRUE</span>)</span>
 <span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>p<span class="sc">@</span><span class="fu">nextIter</span>()</span>
@@ -1036,34 +1043,47 @@ methods.</p>
 <div id="iterating-over-constrained-combinationspermutations" class="section level2">
 <h2>Iterating over Constrained Combinations/Permutations</h2>
 <p>Now, the combinatorial iterators have all of the features of their
-“general” analogs (I.e.
+general analogs (I.e.
 <code>{combo|permute|partitions|compositions}General</code>), which
 includes constrained results.</p>
 <p>For general constrained cases, these iterators offer huge advantages
-over their “general” counterparts. Previously, one had to guess how many
+over their general counterparts. Previously, one had to guess how many
 results there would be using the <code>upper</code> parameter as
 executing the function with no constraints meant the user could be
 waiting for a while or consume a large amount of resources.</p>
 <p>Another drawback is that it difficult to start generating from a
-particular point. With the “general” functions, if the
-<code>lower</code> parameter is used, we have to make a decision in
-order to disambiguate the use. Without constraints, using
-<code>lower</code> is easy to understand. It simply means to start
-generating results starting at a particular lexicographical result,
-which we can do efficiently (i.e. no need to generate the first
-<code>lower - 1</code> results). With constraints, it could mean one of
-two things:</p>
+particular point. With the general functions, if the <code>lower</code>
+parameter is used, we have to make a decision in order to disambiguate
+the use. Without constraints, using <code>lower</code> is easy to
+understand. It simply means to start generating results starting at a
+particular lexicographical result, which we can do efficiently (i.e. no
+need to generate the first <code>lower - 1</code> results). With
+constraints, it could mean one of two things:</p>
 <ol style="list-style-type: decimal">
 <li>Start checking from a particular lexicographical result without
 considering the constraint (as we do normally).</li>
 <li>Start generating results from a particular result with regards to
 the final constrained output.</li>
 </ol>
-<p>In <code>RcppAlgos</code> we have always used the first
-interpretation. A big downside for the second point is that we don’t
-have any fast algorithms for enumerating the total number of results,
-which reduces determining the <em>n<sup>th</sup></em> result to a brute
-force approach.</p>
+<p>Generic constraint searches and all constrained
+<code>permuteGeneral</code> calls use the first interpretation when
+<code>lower</code> is supplied, including <code>lower = 1</code>: bounds
+select ordinary candidate ranks to test. Matching permutations retain
+lexicographical order. Without <code>lower</code>, supported
+sum/equality permutation calls instead visit matching partitions and
+emit each partition’s permutations before moving to the next partition.
+<code>upper</code> alone caps matches in that partition-then-permute
+order.</p>
+<p>Supported partition and composition algorithms use the second
+interpretation: bounds index matching results in lexicographical order.
+This includes multiset partitions and equivalent
+<code>comboGeneral</code> calls using <code>constraintFun = &quot;sum&quot;</code>
+and <code>comparisonFun = &quot;==&quot;</code>. When matches exist, omitting
+<code>lower</code> and supplying <code>lower = 1</code> select the same
+prefix for these calls, but have different meanings for constrained
+<code>permuteGeneral</code>. For an empty partition or composition
+result set, omitting both bounds returns an empty matrix; explicit
+positive bounds exceed the zero result count and raise an error.</p>
 <p>With iterators, we can generate <em>n</em> results with
 <code>nextNIter(n)</code> or calling <code>nextIter()</code> <em>n</em>
 times (or some combination of the two). Then, if we want to continue
@@ -1171,7 +1191,7 @@ priori</em> how many results we will obtain.</p>
 <span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a><span class="co">#&gt; [1] 38935252</span></span>
 <span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a>time_all</span>
 <span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a><span class="co">#&gt;   1.337   1.065   2.552</span></span>
+<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a><span class="co">#&gt;   1.258   0.754   2.041</span></span>
 <span id="cb17-22"><a href="#cb17-22" tabindex="-1"></a></span>
 <span id="cb17-23"><a href="#cb17-23" tabindex="-1"></a><span class="do">## Over 4 GBs of results</span></span>
 <span id="cb17-24"><a href="#cb17-24" tabindex="-1"></a>(<span class="dv">38935252</span> <span class="sc">*</span> <span class="dv">15</span> <span class="sc">*</span> <span class="dv">8</span>) <span class="sc">/</span> <span class="dv">2</span><span class="sc">^</span><span class="dv">30</span></span>
@@ -1208,13 +1228,13 @@ would only obtain 935,252 results.</p>
 <span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a><span class="co">#&gt; [1] NA</span></span>
 <span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a>time_iter</span>
 <span id="cb18-24"><a href="#cb18-24" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb18-25"><a href="#cb18-25" tabindex="-1"></a><span class="co">#&gt;   0.966   0.204   1.169</span></span>
+<span id="cb18-25"><a href="#cb18-25" tabindex="-1"></a><span class="co">#&gt;   0.976   0.178   1.153</span></span>
 <span id="cb18-26"><a href="#cb18-26" tabindex="-1"></a></span>
 <span id="cb18-27"><a href="#cb18-27" tabindex="-1"></a><span class="do">## Only 1 MBs per iteration</span></span>
 <span id="cb18-28"><a href="#cb18-28" tabindex="-1"></a>(<span class="fl">1e4</span> <span class="sc">*</span> <span class="dv">15</span> <span class="sc">*</span> <span class="dv">8</span>) <span class="sc">/</span> <span class="dv">2</span><span class="sc">^</span><span class="dv">20</span></span>
 <span id="cb18-29"><a href="#cb18-29" tabindex="-1"></a><span class="co">#&gt; [1] 1.144409</span></span></code></pre></div>
 <p>Wow! Using the iterator approach is not only easier on your RAM, but
-faster as well (<code>2.552 / 1.169 ~= 2.1831</code>)! Our gains came
+faster as well (<code>2.041 / 1.153 ~= 1.7702</code>)! Our gains came
 strictly from memory efficiency (From over 4 GBs to just over 1 MB) as
 the underlying algorithm is exactly the same.</p>
 <p>Lastly, using iterators make some problems possible that would
@@ -1261,7 +1281,7 @@ any jumps in memory:</p>
 <span id="cb19-34"><a href="#cb19-34" tabindex="-1"></a><span class="co">#&gt; $totalRemaining</span></span>
 <span id="cb19-35"><a href="#cb19-35" tabindex="-1"></a><span class="co">#&gt; [1] NA</span></span>
 <span id="cb19-36"><a href="#cb19-36" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb19-37"><a href="#cb19-37" tabindex="-1"></a><span class="co">#&gt;   6.712   1.592   8.310</span></span></code></pre></div>
+<span id="cb19-37"><a href="#cb19-37" tabindex="-1"></a><span class="co">#&gt;   6.712   1.303   8.015</span></span></code></pre></div>
 </div>
 <div id="iterating-over-partitions-of-groups" class="section level2">
 <h2>Iterating over Partitions of Groups</h2>
