@@ -12,7 +12,7 @@
 
 <meta name="author" content="Joseph Wood" />
 
-<meta name="date" content="2026-11-18" />
+<meta name="date" content="2026-11-30" />
 
 <title>Integer Compositions in RcppAlgos</title>
 
@@ -143,7 +143,7 @@ pointer-events: auto;
 <div class="inner">
 <h1 class="title toc-ignore">Integer Compositions in RcppAlgos</h1>
 <h3 class="author">Joseph Wood</h3>
-<h3 class="date">2026-11-18</h3>
+<h3 class="date">2026-11-30</h3>
 </div>
 </header>
 
@@ -249,7 +249,7 @@ parts to repeat and represents the most commonly encountered form.</p>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">options</span>(<span class="at">width =</span> <span class="dv">90</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">&quot;RcppAlgos&quot;</span>)</span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; [1] &#39;2.10.3&#39;</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; [1] &#39;2.10.5&#39;</span></span>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">capture.output</span>(<span class="fu">sessionInfo</span>())[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span>
 <span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; R version 4.6.1 (2026-06-24)</span></span>
@@ -676,7 +676,7 @@ and can be expensive when matches are sparse.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="do">## compositions of 25</span></span>
 <span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">25</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>))</span>
 <span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt;   1.172   0.051   1.224</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt;   1.208   0.054   1.262</span></span>
 <span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a></span>
 <span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="fu">compositionsCount</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">25</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; [1] 16777216</span></span>
@@ -685,14 +685,14 @@ and can be expensive when matches are sparse.</p>
 <span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="do">## over 16 million compositions instantly</span></span>
 <span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">25</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>, <span class="at">nThreads =</span> <span class="dv">4</span>))</span>
 <span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt;   1.372   0.058   0.379</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt;   1.394   0.064   0.396</span></span>
 <span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a></span>
 <span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a></span>
 <span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="do">## weak compositions of 12 using nThreads = 4</span></span>
 <span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="fu">system.time</span>(weakComp12 <span class="ot">&lt;-</span> <span class="fu">compositionsGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>,</span>
 <span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a>                                              <span class="at">weak =</span> <span class="cn">TRUE</span>, <span class="at">nThreads =</span> <span class="dv">4</span>))</span>
 <span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a><span class="co">#&gt;   0.008   0.003   0.004</span></span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a><span class="co">#&gt;   0.009   0.004   0.003</span></span>
 <span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a></span>
 <span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a><span class="do">## And using permuteGeneral</span></span>
 <span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a><span class="fu">system.time</span>(weakPerm12 <span class="ot">&lt;-</span> <span class="fu">permuteGeneral</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">12</span>, <span class="dv">12</span>, <span class="at">repetition =</span> <span class="cn">TRUE</span>,</span>
@@ -700,7 +700,7 @@ and can be expensive when matches are sparse.</p>
 <span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a>                                         <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>,</span>
 <span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a>                                         <span class="at">limitConstraints =</span> <span class="dv">12</span>))</span>
 <span id="cb10-27"><a href="#cb10-27" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a><span class="co">#&gt;   0.009   0.002   0.011</span></span>
+<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a><span class="co">#&gt;   0.010   0.002   0.011</span></span>
 <span id="cb10-29"><a href="#cb10-29" tabindex="-1"></a></span>
 <span id="cb10-30"><a href="#cb10-30" tabindex="-1"></a><span class="fu">dim</span>(weakPerm12)</span>
 <span id="cb10-31"><a href="#cb10-31" tabindex="-1"></a><span class="co">#&gt; [1] 1352078      12</span></span>
@@ -712,7 +712,7 @@ and can be expensive when matches are sparse.</p>
 <span id="cb10-37"><a href="#cb10-37" tabindex="-1"></a><span class="do">## Distinct Parts</span></span>
 <span id="cb10-38"><a href="#cb10-38" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">55</span>, <span class="dv">8</span>))</span>
 <span id="cb10-39"><a href="#cb10-39" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb10-40"><a href="#cb10-40" tabindex="-1"></a><span class="co">#&gt;   0.627   0.016   0.644</span></span>
+<span id="cb10-40"><a href="#cb10-40" tabindex="-1"></a><span class="co">#&gt;   0.629   0.017   0.646</span></span>
 <span id="cb10-41"><a href="#cb10-41" tabindex="-1"></a></span>
 <span id="cb10-42"><a href="#cb10-42" tabindex="-1"></a><span class="fu">compositionsCount</span>(<span class="dv">55</span>, <span class="dv">8</span>)</span>
 <span id="cb10-43"><a href="#cb10-43" tabindex="-1"></a><span class="co">#&gt; [1] 14192640</span></span>
@@ -720,7 +720,7 @@ and can be expensive when matches are sparse.</p>
 <span id="cb10-45"><a href="#cb10-45" tabindex="-1"></a><span class="do">## Similar to above... using 4 threads gets us the result instantly</span></span>
 <span id="cb10-46"><a href="#cb10-46" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsGeneral</span>(<span class="dv">55</span>, <span class="dv">8</span>, <span class="at">nThreads =</span> <span class="dv">4</span>))</span>
 <span id="cb10-47"><a href="#cb10-47" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb10-48"><a href="#cb10-48" tabindex="-1"></a><span class="co">#&gt;   0.712   0.016   0.201</span></span>
+<span id="cb10-48"><a href="#cb10-48" tabindex="-1"></a><span class="co">#&gt;   0.664   0.018   0.204</span></span>
 <span id="cb10-49"><a href="#cb10-49" tabindex="-1"></a></span>
 <span id="cb10-50"><a href="#cb10-50" tabindex="-1"></a><span class="do">## General compositions with varying multiplicities</span></span>
 <span id="cb10-51"><a href="#cb10-51" tabindex="-1"></a><span class="fu">system.time</span>(comp25_gen <span class="ot">&lt;-</span> <span class="fu">permuteGeneral</span>(<span class="dv">25</span>, <span class="dv">10</span>, <span class="at">freqs =</span> <span class="fu">rep</span>(<span class="dv">4</span><span class="sc">:</span><span class="dv">8</span>, <span class="dv">5</span>),</span>
@@ -728,7 +728,7 @@ and can be expensive when matches are sparse.</p>
 <span id="cb10-53"><a href="#cb10-53" tabindex="-1"></a>                                         <span class="at">comparisonFun =</span> <span class="st">&quot;==&quot;</span>,</span>
 <span id="cb10-54"><a href="#cb10-54" tabindex="-1"></a>                                         <span class="at">limitConstraints =</span> <span class="dv">25</span>))</span>
 <span id="cb10-55"><a href="#cb10-55" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb10-56"><a href="#cb10-56" tabindex="-1"></a><span class="co">#&gt;   0.005   0.001   0.006</span></span>
+<span id="cb10-56"><a href="#cb10-56" tabindex="-1"></a><span class="co">#&gt;   0.006   0.001   0.006</span></span>
 <span id="cb10-57"><a href="#cb10-57" tabindex="-1"></a></span>
 <span id="cb10-58"><a href="#cb10-58" tabindex="-1"></a><span class="fu">dim</span>(comp25_gen)</span>
 <span id="cb10-59"><a href="#cb10-59" tabindex="-1"></a><span class="co">#&gt; [1] 946092     10</span></span></code></pre></div>

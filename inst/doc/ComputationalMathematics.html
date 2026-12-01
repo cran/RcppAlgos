@@ -12,7 +12,7 @@
 
 <meta name="author" content="Joseph Wood" />
 
-<meta name="date" content="2026-11-18" />
+<meta name="date" content="2026-11-30" />
 
 <title>Computational Mathematics Overview</title>
 
@@ -143,7 +143,7 @@ pointer-events: auto;
 <div class="inner">
 <h1 class="title toc-ignore">Computational Mathematics Overview</h1>
 <h3 class="author">Joseph Wood</h3>
-<h3 class="date">2026-11-18</h3>
+<h3 class="date">2026-11-30</h3>
 </div>
 </header>
 
@@ -187,25 +187,25 @@ facilitates use of the cache.</p>
 <span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; Warning in microbenchmark(primeSieve(1000000)): less accurate nanosecond times to avoid</span></span>
 <span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt; potential integer overflows</span></span>
 <span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; Unit: microseconds</span></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt;               expr     min       lq     mean  median       uq     max neval</span></span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;  primeSieve(1e+06) 161.909 165.2915 168.8085 166.706 170.2115 239.153   100</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt;               expr     min      lq     mean  median      uq    max neval</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;  primeSieve(1e+06) 164.328 166.091 170.1106 166.911 169.371 307.91   100</span></span>
 <span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a></span>
 <span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="do">## Single threaded primes under a billion!!!</span></span>
 <span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">primeSieve</span>(<span class="dv">10</span><span class="sc">^</span><span class="dv">9</span>))</span>
 <span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt;   0.367   0.017   0.384</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt;   0.372   0.019   0.391</span></span>
 <span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a></span>
 <span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="do">## Using 8 threads we can get under 0.5 seconds!!!</span></span>
 <span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">primeSieve</span>(<span class="dv">10</span><span class="sc">^</span><span class="dv">9</span>, <span class="at">nThreads =</span> <span class="dv">8</span>))</span>
 <span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co">#&gt;   0.488   0.019   0.088</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co">#&gt;   0.467   0.024   0.087</span></span>
 <span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a></span>
 <span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="do">## Quickly generate large primes over small interval. N.B. The</span></span>
 <span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="do">## order for the bounds does not matter.</span></span>
 <span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="fu">options</span>(<span class="at">scipen =</span> <span class="dv">50</span>)</span>
 <span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="fu">system.time</span>(myPs <span class="ot">&lt;-</span> <span class="fu">primeSieve</span>(<span class="dv">10</span><span class="sc">^</span><span class="dv">13</span> <span class="sc">+</span> <span class="dv">10</span><span class="sc">^</span><span class="dv">3</span>, <span class="dv">10</span><span class="sc">^</span><span class="dv">13</span>))</span>
 <span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="co">#&gt;   0.000   0.000   0.002</span></span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="co">#&gt;   0.001   0.000   0.001</span></span>
 <span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a></span>
 <span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a>myPs</span>
 <span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a><span class="co">#&gt;  [1] 10000000000037 10000000000051 10000000000099 10000000000129 10000000000183</span></span>
@@ -227,19 +227,19 @@ Oliveira</a>.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="do">## Version &lt;= 2.2.0.. i.e. older versions</span></span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">system.time</span>(old <span class="ot">&lt;-</span> RcppAlgos220<span class="sc">::</span><span class="fu">primeSieve</span>(<span class="fl">1e15</span>, <span class="fl">1e15</span> <span class="sc">+</span> <span class="fl">1e9</span>))</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;   1.977   0.026   2.008</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;   2.380   0.031   2.431</span></span>
 <span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">gc</span>())</span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="do">## v2.3.0+ is faster</span></span>
 <span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">system.time</span>(a <span class="ot">&lt;-</span> <span class="fu">primeSieve</span>(<span class="fl">1e15</span>, <span class="fl">1e15</span> <span class="sc">+</span> <span class="fl">1e9</span>))</span>
 <span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;   0.743   0.019   0.762</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;   0.758   0.019   0.778</span></span>
 <span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a></span>
 <span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">gc</span>())</span>
 <span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="do">## And using nThreads is much much faster</span></span>
 <span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="fu">system.time</span>(b <span class="ot">&lt;-</span> <span class="fu">primeSieve</span>(<span class="fl">1e15</span>, <span class="fl">1e15</span> <span class="sc">+</span> <span class="fl">1e9</span>, <span class="at">nThreads =</span> <span class="dv">8</span>))</span>
 <span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt;   1.350   0.048   0.221</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt;   1.345   0.051   0.229</span></span>
 <span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a></span>
 <span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="fu">identical</span>(old, a)</span>
 <span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
@@ -271,7 +271,7 @@ of threads is limited by the available hardware and useful work.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="do">## Count the primes less than or equal to a trillion</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">system.time</span>(underOneTrillion <span class="ot">&lt;-</span> <span class="fu">primeCount</span>(<span class="dv">10</span><span class="sc">^</span><span class="dv">12</span>))</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;   0.056   0.001   0.056</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;   0.057   0.001   0.058</span></span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
 <span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>underOneTrillion</span>
 <span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; [1] 37607912018</span></span>
@@ -288,29 +288,29 @@ of threads is limited by the available hardware and useful work.</p>
 <span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="do">## and rely on auto choice for the method</span></span>
 <span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="fu">microbenchmark</span>(<span class="fu">primeCount</span>(<span class="dv">10</span><span class="sc">^</span><span class="dv">10</span>))</span>
 <span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; Unit: microseconds</span></span>
-<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt;               expr     min       lq     mean   median      uq      max neval</span></span>
-<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt;  primeCount(10^10) 791.259 797.0605 832.4226 833.1815 839.188 1932.781   100</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt;               expr     min       lq     mean   median       uq      max neval</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt;  primeCount(10^10) 787.528 799.1515 851.3363 805.1375 898.3715 1944.835   100</span></span>
 <span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a></span>
 <span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="do">## Use multiple threads for larger inputs</span></span>
 <span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="do">## again relying on auto choice for the method</span></span>
 <span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="fu">system.time</span>(underOneHundredTrillion <span class="ot">&lt;-</span> <span class="fu">primeCount</span>(<span class="fl">1e14</span>, <span class="at">nThreads =</span> <span class="dv">8</span>))</span>
 <span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt;   2.163   0.007   0.317</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt;   2.204   0.010   0.330</span></span>
 <span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a></span>
 <span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a>underOneHundredTrillion</span>
 <span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt; [1] 3204941750802</span></span>
 <span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a></span>
 <span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">primeCount</span>(<span class="fl">1e14</span>, <span class="at">nThreads =</span> <span class="dv">8</span>, <span class="at">method =</span> <span class="st">&quot;legendre&quot;</span>))</span>
 <span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed</span></span>
-<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt;   3.316   0.026   0.572</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt;   3.465   0.026   0.602</span></span>
 <span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a></span>
 <span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">primeCount</span>(<span class="fl">1e14</span>, <span class="at">nThreads =</span> <span class="dv">8</span>, <span class="at">method =</span> <span class="st">&quot;meissel&quot;</span>))</span>
 <span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed</span></span>
-<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a><span class="co">#&gt;   1.755   0.015   0.291</span></span>
+<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a><span class="co">#&gt;   1.789   0.018   0.301</span></span>
 <span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a></span>
 <span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">primeCount</span>(<span class="fl">1e14</span>, <span class="at">nThreads =</span> <span class="dv">8</span>, <span class="at">method =</span> <span class="st">&quot;lehmer&quot;</span>))</span>
 <span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed</span></span>
-<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a><span class="co">#&gt;   1.932   0.006   0.283</span></span>
+<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a><span class="co">#&gt;   1.967   0.010   0.295</span></span>
 <span id="cb3-44"><a href="#cb3-44" tabindex="-1"></a></span>
 <span id="cb3-45"><a href="#cb3-45" tabindex="-1"></a><span class="do">## Still not as fast as Kim Walisch&#39;s primecount library:</span></span>
 <span id="cb3-46"><a href="#cb3-46" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(</span>
@@ -318,14 +318,14 @@ of threads is limited by the available hardware and useful work.</p>
 <span id="cb3-48"><a href="#cb3-48" tabindex="-1"></a>    <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span></span>
 <span id="cb3-49"><a href="#cb3-49" tabindex="-1"></a>))</span>
 <span id="cb3-50"><a href="#cb3-50" tabindex="-1"></a><span class="co">#&gt; 3204941750802</span></span>
-<span id="cb3-51"><a href="#cb3-51" tabindex="-1"></a><span class="co">#&gt; Seconds: 0.212</span></span>
+<span id="cb3-51"><a href="#cb3-51" tabindex="-1"></a><span class="co">#&gt; Seconds: 0.225</span></span>
 <span id="cb3-52"><a href="#cb3-52" tabindex="-1"></a></span>
 <span id="cb3-53"><a href="#cb3-53" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(</span>
 <span id="cb3-54"><a href="#cb3-54" tabindex="-1"></a>    <span class="fu">system</span>(<span class="st">&quot;primecount 1e14 --meissel --time&quot;</span>, <span class="at">intern =</span> <span class="cn">TRUE</span>),</span>
 <span id="cb3-55"><a href="#cb3-55" tabindex="-1"></a>    <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span></span>
 <span id="cb3-56"><a href="#cb3-56" tabindex="-1"></a>))</span>
 <span id="cb3-57"><a href="#cb3-57" tabindex="-1"></a><span class="co">#&gt; 3204941750802</span></span>
-<span id="cb3-58"><a href="#cb3-58" tabindex="-1"></a><span class="co">#&gt; Seconds: 0.087</span></span>
+<span id="cb3-58"><a href="#cb3-58" tabindex="-1"></a><span class="co">#&gt; Seconds: 0.088</span></span>
 <span id="cb3-59"><a href="#cb3-59" tabindex="-1"></a></span>
 <span id="cb3-60"><a href="#cb3-60" tabindex="-1"></a><span class="do">## For some reason, lehmer&#39;s method is not as efficient as the other</span></span>
 <span id="cb3-61"><a href="#cb3-61" tabindex="-1"></a><span class="do">## methods in the primecount library</span></span>
@@ -334,7 +334,7 @@ of threads is limited by the available hardware and useful work.</p>
 <span id="cb3-64"><a href="#cb3-64" tabindex="-1"></a>    <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span></span>
 <span id="cb3-65"><a href="#cb3-65" tabindex="-1"></a>))</span>
 <span id="cb3-66"><a href="#cb3-66" tabindex="-1"></a><span class="co">#&gt; 3204941750802</span></span>
-<span id="cb3-67"><a href="#cb3-67" tabindex="-1"></a><span class="co">#&gt; Seconds: 0.404</span></span></code></pre></div>
+<span id="cb3-67"><a href="#cb3-67" tabindex="-1"></a><span class="co">#&gt; Seconds: 0.413</span></span></code></pre></div>
 </div>
 <div id="nthprime" class="section level2">
 <h2><code>nthPrime</code></h2>
@@ -380,10 +380,10 @@ between them with <code>primeSieve</code>:</p>
 <span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a></span>
 <span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="fu">system.time</span>(by_position <span class="ot">&lt;-</span> <span class="fu">primes_by_position</span>(first, last))</span>
 <span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed</span></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt;   2.691   0.003   2.693</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt;   2.703   0.039   2.743</span></span>
 <span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="fu">system.time</span>(by_interval <span class="ot">&lt;-</span> <span class="fu">primes_by_interval</span>(first, last))</span>
 <span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed</span></span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt;   0.007   0.000   0.007</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt;   0.006   0.000   0.006</span></span>
 <span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a></span>
 <span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="fu">identical</span>(by_position, by_interval)</span>
 <span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
@@ -405,7 +405,7 @@ components up to a number or between two bounds.</p>
 <span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="do">## If you want the complete factorization from 1 to n, use divisorsList</span></span>
 <span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="fu">system.time</span>(allFacs <span class="ot">&lt;-</span> <span class="fu">divisorsSieve</span>(<span class="dv">10</span><span class="sc">^</span><span class="dv">5</span>, <span class="at">namedList =</span> <span class="cn">TRUE</span>))</span>
 <span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;   0.019   0.005   0.024</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;   0.020   0.004   0.024</span></span>
 <span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
 <span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>allFacs[<span class="fu">c</span>(<span class="dv">4339</span>, <span class="dv">15613</span>, <span class="dv">22080</span>)]</span>
 <span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; $`4339`</span></span>
@@ -450,12 +450,12 @@ components up to a number or between two bounds.</p>
 <span id="cb6-50"><a href="#cb6-50" tabindex="-1"></a></span>
 <span id="cb6-51"><a href="#cb6-51" tabindex="-1"></a><span class="fu">system.time</span>(a <span class="ot">&lt;-</span> <span class="fu">eulerPhiSieve</span>(<span class="fl">1e12</span>, <span class="fl">1e12</span> <span class="sc">+</span> <span class="fl">1e7</span>))</span>
 <span id="cb6-52"><a href="#cb6-52" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb6-53"><a href="#cb6-53" tabindex="-1"></a><span class="co">#&gt;   0.216   0.007   0.223</span></span>
+<span id="cb6-53"><a href="#cb6-53" tabindex="-1"></a><span class="co">#&gt;   0.220   0.007   0.227</span></span>
 <span id="cb6-54"><a href="#cb6-54" tabindex="-1"></a></span>
 <span id="cb6-55"><a href="#cb6-55" tabindex="-1"></a><span class="do">## Using nThreads for greater efficiency</span></span>
 <span id="cb6-56"><a href="#cb6-56" tabindex="-1"></a><span class="fu">system.time</span>(b <span class="ot">&lt;-</span> <span class="fu">eulerPhiSieve</span>(<span class="fl">1e12</span>, <span class="fl">1e12</span> <span class="sc">+</span> <span class="fl">1e7</span>, <span class="at">nThreads =</span> <span class="dv">8</span>))</span>
 <span id="cb6-57"><a href="#cb6-57" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb6-58"><a href="#cb6-58" tabindex="-1"></a><span class="co">#&gt;   0.745   0.036   0.108</span></span>
+<span id="cb6-58"><a href="#cb6-58" tabindex="-1"></a><span class="co">#&gt;   0.731   0.038   0.109</span></span>
 <span id="cb6-59"><a href="#cb6-59" tabindex="-1"></a></span>
 <span id="cb6-60"><a href="#cb6-60" tabindex="-1"></a><span class="fu">identical</span>(a, b)</span>
 <span id="cb6-61"><a href="#cb6-61" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
@@ -508,12 +508,12 @@ factoring (<code>divisorsRcpp</code>, <code>isPrimeRcpp</code>,
 <span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a></span>
 <span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a><span class="fu">system.time</span>(a <span class="ot">&lt;-</span> <span class="fu">primeFactorize</span>(<span class="fl">1e12</span><span class="sc">:</span>(<span class="fl">1e12</span> <span class="sc">+</span> <span class="fl">1e5</span>)))</span>
 <span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a><span class="co">#&gt;   0.497   0.006   0.503</span></span>
+<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a><span class="co">#&gt;   0.492   0.005   0.498</span></span>
 <span id="cb7-44"><a href="#cb7-44" tabindex="-1"></a></span>
 <span id="cb7-45"><a href="#cb7-45" tabindex="-1"></a><span class="do">## Using nThreads for greater efficiency</span></span>
 <span id="cb7-46"><a href="#cb7-46" tabindex="-1"></a><span class="fu">system.time</span>(b <span class="ot">&lt;-</span> <span class="fu">primeFactorize</span>(<span class="fl">1e12</span><span class="sc">:</span>(<span class="fl">1e12</span> <span class="sc">+</span> <span class="fl">1e5</span>), <span class="at">nThreads =</span> <span class="dv">8</span>))</span>
 <span id="cb7-47"><a href="#cb7-47" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb7-48"><a href="#cb7-48" tabindex="-1"></a><span class="co">#&gt;   0.698   0.006   0.112</span></span>
+<span id="cb7-48"><a href="#cb7-48" tabindex="-1"></a><span class="co">#&gt;   0.688   0.006   0.121</span></span>
 <span id="cb7-49"><a href="#cb7-49" tabindex="-1"></a></span>
 <span id="cb7-50"><a href="#cb7-50" tabindex="-1"></a><span class="fu">identical</span>(a, b)</span>
 <span id="cb7-51"><a href="#cb7-51" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>

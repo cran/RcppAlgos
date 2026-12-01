@@ -12,7 +12,7 @@
 
 <meta name="author" content="Joseph Wood" />
 
-<meta name="date" content="2026-11-18" />
+<meta name="date" content="2026-11-30" />
 
 <title>Combinatorial Sampling and Ranking</title>
 
@@ -143,7 +143,7 @@ pointer-events: auto;
 <div class="inner">
 <h1 class="title toc-ignore">Combinatorial Sampling and Ranking</h1>
 <h3 class="author">Joseph Wood</h3>
-<h3 class="date">2026-11-18</h3>
+<h3 class="date">2026-11-30</h3>
 </div>
 </header>
 
@@ -402,11 +402,11 @@ over the naive approach above:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="do">## the function &quot;naive&quot; is defined above</span></span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">naive</span>(<span class="dv">25</span>, <span class="dv">10</span>, <span class="dv">5</span>, <span class="dv">15</span>))</span>
 <span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;   1.198   0.014   1.213</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;   1.196   0.012   1.209</span></span>
 <span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a></span>
 <span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">comboSample</span>(<span class="dv">25</span>, <span class="dv">10</span>, <span class="at">n =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">15</span>))</span>
 <span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;   0.000   0.001   0.000</span></span></code></pre></div>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;       0       0       0</span></span></code></pre></div>
 <p>Even when dealing with extremely large numbers, these algorithms are
 very fast. And using the parallel options have even greater effects than
 we saw with the general counterparts (typically around ~2-3 times faster
@@ -415,7 +415,7 @@ sampling we see a nearly 5x improvement).</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="do">## Lightning fast even with examples involving many results</span></span>
 <span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">comboSample</span>(<span class="dv">2500</span>, <span class="dv">100</span>, <span class="at">n =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">15</span>))</span>
 <span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;       0       0       0</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;   0.000   0.000   0.001</span></span>
 <span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a></span>
 <span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="do">## The total number of combinations has ~180 digits</span></span>
 <span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>gmp<span class="sc">::</span><span class="fu">log10.bigz</span>(<span class="fu">comboCount</span>(<span class="dv">2500</span>, <span class="dv">100</span>))</span>
@@ -424,12 +424,12 @@ sampling we see a nearly 5x improvement).</p>
 <span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="do">## Still fast with larger samples</span></span>
 <span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">comboSample</span>(<span class="dv">2500</span>, <span class="dv">100</span>, <span class="at">n =</span> <span class="fl">1e4</span>, <span class="at">seed =</span> <span class="dv">157</span>))</span>
 <span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt;   0.410   0.002   0.412</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt;   0.408   0.001   0.409</span></span>
 <span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a></span>
 <span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="do">## Using Parallel/nThreads in these cases has an even greater effect</span></span>
 <span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">comboSample</span>(<span class="dv">2500</span>, <span class="dv">100</span>, <span class="at">n =</span> <span class="fl">1e4</span>, <span class="at">seed =</span> <span class="dv">157</span>, <span class="at">nThreads =</span> <span class="dv">8</span>))</span>
 <span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="co">#&gt;   0.597   0.001   0.082</span></span></code></pre></div>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="co">#&gt;   0.603   0.003   0.086</span></span></code></pre></div>
 </div>
 <div id="user-defined-functions" class="section level3">
 <h3>User Defined Functions</h3>
@@ -498,13 +498,13 @@ random sample of partitions of a number. Many of the features present in
 <span id="cb11-27"><a href="#cb11-27" tabindex="-1"></a><span class="fu">system.time</span>(serial <span class="ot">&lt;-</span> <span class="fu">partitionsSample</span>(<span class="dv">2500</span>, <span class="dv">10</span>, <span class="at">n =</span> <span class="fl">1e3</span>,</span>
 <span id="cb11-28"><a href="#cb11-28" tabindex="-1"></a>                                       <span class="at">seed =</span> <span class="dv">8128</span>))</span>
 <span id="cb11-29"><a href="#cb11-29" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb11-30"><a href="#cb11-30" tabindex="-1"></a><span class="co">#&gt;   2.380   0.013   2.401</span></span>
+<span id="cb11-30"><a href="#cb11-30" tabindex="-1"></a><span class="co">#&gt;   2.371   0.005   2.377</span></span>
 <span id="cb11-31"><a href="#cb11-31" tabindex="-1"></a></span>
 <span id="cb11-32"><a href="#cb11-32" tabindex="-1"></a><span class="do">## Use nThreads for greater efficiency</span></span>
 <span id="cb11-33"><a href="#cb11-33" tabindex="-1"></a><span class="fu">system.time</span>(multi <span class="ot">&lt;-</span> <span class="fu">partitionsSample</span>(<span class="dv">2500</span>, <span class="dv">10</span>, <span class="at">n =</span> <span class="fl">1e3</span>,</span>
 <span id="cb11-34"><a href="#cb11-34" tabindex="-1"></a>                                      <span class="at">seed =</span> <span class="dv">8128</span>, <span class="at">nThreads =</span> <span class="dv">8</span>))</span>
 <span id="cb11-35"><a href="#cb11-35" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb11-36"><a href="#cb11-36" tabindex="-1"></a><span class="co">#&gt;   3.384   0.012   0.439</span></span>
+<span id="cb11-36"><a href="#cb11-36" tabindex="-1"></a><span class="co">#&gt;   3.347   0.017   0.445</span></span>
 <span id="cb11-37"><a href="#cb11-37" tabindex="-1"></a></span>
 <span id="cb11-38"><a href="#cb11-38" tabindex="-1"></a><span class="fu">identical</span>(multi, serial)</span>
 <span id="cb11-39"><a href="#cb11-39" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
@@ -585,13 +585,13 @@ sampling is not yet supported.</p>
 <span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a><span class="fu">system.time</span>(serial <span class="ot">&lt;-</span> <span class="fu">compositionsSample</span>(<span class="dv">2500</span>, <span class="dv">10</span>, <span class="cn">TRUE</span>,</span>
 <span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a>                                         <span class="at">n =</span> <span class="fl">1e4</span>, <span class="at">seed =</span> <span class="dv">8128</span>))</span>
 <span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a><span class="co">#&gt;   0.200   0.000   0.201</span></span>
+<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a><span class="co">#&gt;   0.208   0.000   0.209</span></span>
 <span id="cb13-33"><a href="#cb13-33" tabindex="-1"></a></span>
 <span id="cb13-34"><a href="#cb13-34" tabindex="-1"></a><span class="do">## Use nThreads for greater efficiency</span></span>
 <span id="cb13-35"><a href="#cb13-35" tabindex="-1"></a><span class="fu">system.time</span>(multi <span class="ot">&lt;-</span> <span class="fu">compositionsSample</span>(<span class="dv">2500</span>, <span class="dv">10</span>, <span class="cn">TRUE</span>, <span class="at">n =</span> <span class="fl">1e4</span>,</span>
 <span id="cb13-36"><a href="#cb13-36" tabindex="-1"></a>                                        <span class="at">seed =</span> <span class="dv">8128</span>, <span class="at">nThreads =</span> <span class="dv">8</span>))</span>
 <span id="cb13-37"><a href="#cb13-37" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb13-38"><a href="#cb13-38" tabindex="-1"></a><span class="co">#&gt;   0.300   0.001   0.042</span></span>
+<span id="cb13-38"><a href="#cb13-38" tabindex="-1"></a><span class="co">#&gt;   0.296   0.002   0.042</span></span>
 <span id="cb13-39"><a href="#cb13-39" tabindex="-1"></a></span>
 <span id="cb13-40"><a href="#cb13-40" tabindex="-1"></a><span class="fu">identical</span>(multi, serial)</span>
 <span id="cb13-41"><a href="#cb13-41" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
@@ -628,7 +628,7 @@ specified)</p>
 <span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsSample</span>(<span class="dv">1500</span>, <span class="dv">10</span>, <span class="cn">TRUE</span>, <span class="at">target =</span> <span class="dv">2500</span>,</span>
 <span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a>                               <span class="at">n =</span> <span class="fl">1e4</span>, <span class="at">seed =</span> <span class="dv">28</span>, <span class="at">nThreads =</span> <span class="dv">8</span>))</span>
 <span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="co">#&gt;   1.838   0.020   0.267</span></span></code></pre></div>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="co">#&gt;   1.675   0.003   0.231</span></span></code></pre></div>
 </div>
 <div id="compositionsample-with-distinct-parts" class="section level3">
 <h3><code>compositionSample</code> with Distinct Parts</h3>
@@ -660,7 +660,7 @@ case.</p>
 <span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">compositionsSample</span>(<span class="dv">150</span>, <span class="dv">10</span>, <span class="at">target =</span> <span class="dv">300</span>, <span class="at">n =</span> <span class="fl">1e3</span>,</span>
 <span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>                               <span class="at">seed =</span> <span class="dv">496</span>, <span class="at">nThreads =</span> <span class="dv">8</span>))</span>
 <span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt;   4.875   0.019   0.640</span></span></code></pre></div>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt;   4.886   0.016   0.639</span></span></code></pre></div>
 </div>
 </div>
 </div>
@@ -775,7 +775,7 @@ very quickly. For example:</p>
 <span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">print</span>(<span class="fu">naive_rank</span>(<span class="dv">25</span>, <span class="dv">12</span>, comb)))</span>
 <span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a><span class="co">#&gt; [1] 2000000</span></span>
 <span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a><span class="co">#&gt;   4.784   0.060   4.855</span></span></code></pre></div>
+<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a><span class="co">#&gt;   4.841   0.043   4.886</span></span></code></pre></div>
 </div>
 <div id="rcppalgos-solutions-1" class="section level2">
 <h2>RcppAlgos Solutions</h2>
